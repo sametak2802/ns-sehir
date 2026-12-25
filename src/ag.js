@@ -1,0 +1,15 @@
+// NS ŞEHİR — telefon ↔ ekran bağlantısı (PeerJS)
+import Peer from 'peerjs';
+import qrcode from 'qrcode-generator';
+const ON = 'nssehir-', H = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const SEC = () => { const p = new URLSearchParams(location.search); return p.get('sunucu') ? { host: p.get('sunucu').split(':')[0], port: +p.get('sunucu').split(':')[1], path: '/', secure: false } : { debug: 1 }; };
+export const kodUret = () => Array.from({ length: 4 }, () => H[Math.random() * H.length | 0]).join('');
+export function qr(metin) { const q = qrcode(0, 'M'); q.addData(metin); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+export class Ekran { // TV tarafı
+  constructor(ol) { this.ol = ol; this.bag = [null, null]; this.kim = [null, null]; this.dene(); }
+  dene() { this.kod = this.kod || kodUret(); const p = this.p = new Peer(ON + this.kod, SEC()); p.on('open', () => this.ol.hazir(this.kod)); p.on('error', e => { if (e.type === 'unavailable-id') { this.kod = kodUret(); p.destroy(); this.dene(); } else if (e.type !== 'peer-unavailable') { this.ol.hata(e.type); setTimeout(() => { if (p.destroyed || p.disconnected) { try { p.destroy(); } catch (x) { } this.dene(); } }, 4000); } }); p.on('disconnected', () => setTimeout(() => { try { !p.destroyed && p.reconnect(); } catch (e) { } }, 1500));
+    p.on('connection', c => { c.on('data', d => { if (d.t === 'm') { let i = this.kim.indexOf(d.id); if (i < 0) i = this.kim.indexOf(null); if (i < 0) i = this.bag.findIndex(b => !b || !b.open); if (i < 0) { c.send({ t: 'dolu' }); return; } if (this.bag[i] && this.bag[i] !== c) { try { this.bag[i].close(); } catch (e) { } } this.kim[i] = d.id; this.bag[i] = c; c.no = i; c.send({ t: 'hos', no: i }); this.ol.katil(i); } else if (c.no !== undefined && this.bag[c.no] === c) this.ol.veri(c.no, d); }); c.on('close', () => { if (c.no !== undefined && this.bag[c.no] === c) { this.bag[c.no] = null; this.ol.ayril(c.no); } }); }); }
+  yolla(i, d) { const c = this.bag[i]; if (c && c.open) try { c.send(d); } catch (e) { } }
+}
+export class Telefon { constructor(kod, ol) { this.kod = kod; this.ol = ol; try { this.id = localStorage.nsid ||= Math.random().toString(36).slice(2); } catch (e) { this.id = Math.random().toString(36).slice(2); } this.bagla(); }
+  bagla() { clearTimeout(this.z); try { this.p?.destroy(); } catch (e) { } const p = this.p = new Peer(SEC()); let ok = 0; const tekrar = () => { if (p !== this.p || this.bitti) return; clearTimeout(this.z); this.z = setTimeout(() => this.bagla(), 1800); }; p.on('open', () => { const c = this.c = p.connect(ON + this.kod, { reliable: true, serialization: 'json' }); c.on('open', () => c.send({ t: 'm', id: this.id })); c.on('data', d => { if (d.t === 'hos') ok = 1; this.ol(d); }); c.on('close', () => { this.ol({ t: 'koptu' }); tekrar(); }); setTimeout(() => { if (!ok) { this.ol({ t: 'yavas' }); tekrar(); } }, 9000); }); p.on('error', e => { this.ol({ t: 'hata', tip: e.type }); tekrar(); }); }
+  yolla(d) { if (this.c && this.c.open && (this.c.dataChannel?.bufferedAmount || 0) < 4000) { this.c.send(d); return true; } return false; } }

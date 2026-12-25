@@ -1,0 +1,1 @@
+export const TUS = { ATES: 1, NISAN: 2, BIN: 4, ZIPLA: 8, KOS: 16, SILAH: 32, ETK: 64, KORNA: 128, RADYO: 256, DANS: 512, BAK: 1024 };

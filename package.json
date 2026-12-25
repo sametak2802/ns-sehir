@@ -1,0 +1,19 @@
+{
+  "name": "ns-sehir",
+  "version": "1.0.0",
+  "description": "NS Şehir",
+  "main": "index.js",
+  "scripts": {
+    "derle": "sh derle.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "peerjs": "^1.5.5",
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.170.0"
+  },
+  "private": true
+}
