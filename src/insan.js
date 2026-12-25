@@ -7,11 +7,11 @@ export const TIP = {}; const PAR = AV.par; const kadin = new Set(['p2', 's4', 's
 const q1 = new T.Quaternion(), v1 = new T.Vector3(), v2 = new T.Vector3(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), bir = new T.Vector3(1, 1, 1);
 const elTers = new T.Quaternion(...AN.el).invert();
 export async function insanYukle(sahne, ilerle, MAKS = 14) {
-  const [bin, har] = await Promise.all([ikili('insan.bin'), ikili('hareket.bin')]); const Q = new Int16Array(har, 0, KARE * KB * 4), PP = new Int16Array(har, KARE * KB * 8, KARE * 3); const ad = Object.keys(AV.av);
+  const [bin, har] = await Promise.all([ikili('insan.bin'), ikili('hareket.bin')]); const Q = new Int16Array(har, 0, KARE * KB * 4), PP = new Int16Array(har, KARE * KB * 8, KARE * 3); const ad = Object.keys(AV.av).filter(a => !a.endsWith('_l'));
   const dok = await Promise.all(ad.map(a => doku(a + '.webp', 4).then(t => { ilerle(); return t; })));
   for (let ai = 0; ai < ad.length; ai++) {
-    const a = ad[ai], A = AV.av[a], g = new T.InstancedBufferGeometry(), f = (C, k, s) => new T.BufferAttribute(new C(bin.slice(A[k][0], A[k][0] + A[k][1] * C.BYTES_PER_ELEMENT)), s);
-    g.setAttribute('position', f(Float32Array, 'pos', 3)); const nn = f(Int8Array, 'nor', 3); nn.normalized = true; g.setAttribute('normal', nn); const uu = f(Uint16Array, 'uv', 2); uu.normalized = true; g.setAttribute('uv', uu); g.setAttribute('kemik', f(Uint8Array, 'j', 2)); const ww = f(Uint8Array, 'w', 1); ww.normalized = true; g.setAttribute('agir', ww); g.setIndex(f(Uint16Array, 'i', 1));
+    const a = ad[ai], A = AV.av[a]; const geoYap = A => { const g = new T.InstancedBufferGeometry(), f = (C, k, s) => new T.BufferAttribute(new C(bin.slice(A[k][0], A[k][0] + A[k][1] * C.BYTES_PER_ELEMENT)), s);
+      g.setAttribute('position', f(Float32Array, 'pos', 3)); const nn = f(Int8Array, 'nor', 3); nn.normalized = true; g.setAttribute('normal', nn); const uu = f(Uint16Array, 'uv', 2); uu.normalized = true; g.setAttribute('uv', uu); g.setAttribute('kemik', f(Uint8Array, 'j', 2)); const ww = f(Uint8Array, 'w', 1); ww.normalized = true; g.setAttribute('agir', ww); g.setIndex(f(Uint16Array, 'i', 1)); return g; };
     const rest = new Float32Array(bin.slice(A.rest[0], A.rest[0] + A.rest[1] * 4)); const RQ = [], RP = [], ters = [], of = [];
     for (let i = 0; i < KB; i++) { const o = i * 12; m1.set(rest[o], rest[o + 1], rest[o + 2], rest[o + 9], rest[o + 3], rest[o + 4], rest[o + 5], rest[o + 10], rest[o + 6], rest[o + 7], rest[o + 8], rest[o + 11], 0, 0, 0, 1); RP.push(new T.Vector3(rest[o + 9], rest[o + 10], rest[o + 11])); RQ.push(new T.Quaternion().setFromRotationMatrix(m1)); ters.push(m1.clone().invert()); }
     for (let i = 0; i < KB; i++) of.push(PAR[i] < 0 ? new T.Vector3() : RP[i].clone().sub(RP[PAR[i]]).applyQuaternion(RQ[PAR[i]].clone().invert()));
@@ -20,8 +20,8 @@ export async function insanYukle(sahne, ilerle, MAKS = 14) {
     for (let k = 0; k < KARE; k++) { for (let i = 0; i < KB; i++) { const o = (k * KB + i) * 4; GQ[i].set(Q[o] / 32767, Q[o + 1] / 32767, Q[o + 2] / 32767, Q[o + 3] / 32767).normalize(); if (i === 0) G[0].set(PP[k * 3] / 8000 * olc, PP[k * 3 + 1] / 8000 * olc, PP[k * 3 + 2] / 8000 * olc); else G[i].copy(of[i]).applyQuaternion(GQ[PAR[i]]).add(G[PAR[i]]); m1.compose(G[i], GQ[i], bir).multiply(ters[i]); const e = m1.elements, p = (k * KB * 3 + i * 3) * 4; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) pal[p + r * 4 + c] = hf(e[c * 4 + r]); }
       const o = k * 7; el[o] = G[13].x; el[o + 1] = G[13].y; el[o + 2] = G[13].z; q1.copy(GQ[13]).multiply(elTers); el[o + 3] = q1.x; el[o + 4] = q1.y; el[o + 5] = q1.z; el[o + 6] = q1.w; }
     const pt = new T.DataTexture(pal, KB * 3, KARE, T.RGBAFormat, T.HalfFloatType); pt.needsUpdate = true;
-    const n = a[0] === 'p' && a.length === 2 ? 2 : MAKS; const im = new T.InstancedMesh(g, insanMlz(dok[ai], pt), n); im.frustumCulled = false; im.count = 0; im.instanceMatrix.setUsage(T.DynamicDrawUsage);
-    const ik = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage), ir = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage); g.setAttribute('iKare', ik); g.setAttribute('iRenk', ir); sahne.add(im); TIP[a] = { im, ik, ir, n, el, kadin: kadin.has(a) }; await new Promise(r => setTimeout(r));
+    const n = a[0] === 'p' && a.length === 2 ? 2 : MAKS, mlz = insanMlz(dok[ai], pt); const kur = A => { const g = geoYap(A), im = new T.InstancedMesh(g, mlz, n); im.frustumCulled = false; im.count = 0; im.instanceMatrix.setUsage(T.DynamicDrawUsage); const ik = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage), ir = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage); g.setAttribute('iKare', ik); g.setAttribute('iRenk', ir); sahne.add(im); return { im, ik, ir, n, s: 0 }; };
+    TIP[a] = { y: kur(A), u: kur(AV.av[a + '_l'] || A), el, kadin: kadin.has(a) }; await new Promise(r => setTimeout(r));
   }
 }
 // ---- Silahlar
@@ -37,25 +37,26 @@ export function silahKur(sahne) { const K = [.10, .10, .11], M = [.22, .23, .25]
 export const insanlar = [];
 export class Insan {
   constructor(tip, x, z, ekip = 'sivil') { Object.assign(this, { tip, x, z, y: zemin(x, z), h: rst(TAU), vx: 0, vy: 0, vz: 0, can: 100, ekip, durum: 'yaya', silah: 'yumruk', klip: 'idle', kt: rst(9), eski: 0, gec: 1, hiz: 1, hv: 0, ates: 0, nisan: 0, vurul: 0, olu: 0, gizli: false, t: rst(5), ton: rst(.82, 1.08), yer: true, ai: {} }); this.kadin = TIP[tip]?.kadin; insanlar.push(this); }
-  oyna(ad, bas) { if (this.kadin && KLIP['f' + ad]) ad = 'f' + ad; if (this.klip === ad) return; this.eski = this.kare(); this.gec = 0; const a = KLIP[this.klip], b = KLIP[ad]; if (bas || !b.hiz || !a.hiz) this.kt = b.hiz || !b.loop || ad === 'yumruk' ? 0 : rst(8); else this.kt = this.kt * a.fps / a.n % 1 * b.n / b.fps; this.klip = ad; }
+  oyna(ad, bas) { if (this.yuzuyor && !this.olu) ad = this.hv > .4 ? 'yuz' : 'sudur'; if (this.kadin && KLIP['f' + ad]) ad = 'f' + ad; if (this.klip === ad) return; this.eski = this.kare(); this.gec = 0; const a = KLIP[this.klip], b = KLIP[ad]; if (bas || !b.hiz || !a.hiz) this.kt = b.hiz || !b.loop || ad === 'yumruk' ? 0 : rst(8); else this.kt = this.kt * a.fps / a.n % 1 * b.n / b.fps; this.klip = ad; }
   kare() { const k = KLIP[this.klip]; let f = this.kt * k.fps; f = k.loop ? f % k.n : Math.min(f, k.n - 1.001); return k.bas + f; }
   canli(dt) { const k = KLIP[this.klip]; this.kt += dt * (k.hiz ? kis(this.hv / k.hiz, .35, 1.7) : 1); if (this.gec < 1) this.gec = Math.min(1, this.gec + dt * 7); if (this.vurul > 0) this.vurul -= dt * 4; }
   // yürüme hızına göre klip seç
   yuruyus() { const s = this.hv, n = this.nisan > 0; if (n) this.oyna(s > 2.4 ? 'nisankos' : s > .4 ? 'nisanyuru' : 'nisan'); else this.oyna(s > 4.4 ? 'depar' : s > 2.1 ? 'kos' : s > .25 ? 'yuru' : 'idle'); }
 }
 // insan – bina çarpışması
-export function insanIt(p, r = .32) { for (const k of yakinKutu(p.x, p.z, r)) { if (p.y > k.h - .1) continue; const a = p.x + r - k.x0, b = k.x1 - p.x + r, c = p.z + r - k.z0, d = k.z1 - p.z + r, m = Math.min(a, b, c, d); if (m > 3 && k.tur !== 1 && k.tur !== 3) { } if (m === a) p.x -= a; else if (m === b) p.x += b; else if (m === c) p.z -= c; else p.z += d; p.carp = 1; } }
+export const KATI = { arac: null };
+export function insanIt(p, r = .32) { if (KATI.arac && !p.olu && !p.mesgul) KATI.arac(p, r); for (const k of yakinKutu(p.x, p.z, r)) { if (p.y > k.h - .1) continue; const a = p.x + r - k.x0, b = k.x1 - p.x + r, c = p.z + r - k.z0, d = k.z1 - p.z + r, m = Math.min(a, b, c, d); if (m > 3 && k.tur !== 1 && k.tur !== 3) { } if (m === a) p.x -= a; else if (m === b) p.x += b; else if (m === c) p.z -= c; else p.z += d; p.carp = 1; } }
 export function elKonum(p, o) { const t = TIP[p.tip], f = (p.kare() | 0) * 7, s = Math.sin(p.h), c = Math.cos(p.h), x = t.el[f], y = t.el[f + 1], z = t.el[f + 2]; o.set(p.x + x * c + z * s, p.y + y, p.z - x * s + z * c); return o; }
 const yq = new T.Quaternion(), YE = new T.Vector3(0, 1, 0), egq = new T.Quaternion(), XE = new T.Vector3(1, 0, 0);
-export function insanCiz(kameralar, dt) {
-  const s = {}; for (const k in TIP) s[k] = 0; const g = {}; for (const k in silahIm) g[k] = 0; U_golge.length = 0;
-  for (const p of insanlar) { if (p.gizli) continue; const T1 = TIP[p.tip], i = s[p.tip]; if (i >= T1.n) continue; let yak = 1e9; for (const k of kameralar) yak = Math.min(yak, (k.x - p.x) ** 2 + (k.z - p.z) ** 2); if (yak > 16900 * AY.uzak) continue; s[p.tip]++;
-    yq.setFromAxisAngle(YE, p.h); if (p.egim) { egq.setFromAxisAngle(XE, p.egim); yq.multiply(egq); } v1.set(p.x, p.y, p.z); m1.compose(v1, yq, bir); m1.toArray(T1.im.instanceMatrix.array, i * 16);
-    const f = p.kare(), a = T1.ik.array; if (p.gec < 1) { a[i * 4] = p.eski | 0; a[i * 4 + 1] = f | 0; a[i * 4 + 2] = p.gec; } else { const k = KLIP[p.klip], n = (f | 0) + 1; a[i * 4] = f | 0; a[i * 4 + 1] = n >= k.bas + k.n ? (k.loop ? k.bas : n - 1) : n; a[i * 4 + 2] = f % 1; }
-    const r = T1.ir.array, t = p.ton; r[i * 4] = t; r[i * 4 + 1] = t; r[i * 4 + 2] = t; r[i * 4 + 3] = Math.max(0, p.vurul);
-    U_golge.push(p.x, p.y, p.z, p.olu ? .75 : .42);
-    const W = silahIm[p.silah]; if (W && !p.olu && !p.silahsiz && g[p.silah] < 40) { const o = (f | 0) * 7, e = T1.el; q1.set(e[o + 3], e[o + 4], e[o + 5], e[o + 6]); if (p.nisan > 0) q1.identity(); v2.set(e[o], e[o + 1] + .02, e[o + 2] + .05); m2.compose(v2, q1, bir); m2.premultiply(m1); m2.toArray(W.instanceMatrix.array, g[p.silah]++ * 16); } }
-  for (const k in TIP) { const t = TIP[k], n = s[k]; t.im.count = n; t.im.visible = n > 0; if (n) { for (const [a, b] of [[t.im.instanceMatrix, 16], [t.ik, 4], [t.ir, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * b); a.needsUpdate = true; } } }
-  for (const k in silahIm) { const w = silahIm[k]; w.count = g[k]; w.visible = g[k] > 0; w.instanceMatrix.needsUpdate = true; }
+export function insanCiz(G) { // G: görünüm {x,y,z,icinde()}
+  for (const k in TIP) TIP[k].y.s = TIP[k].u.s = 0; const g = {}; for (const k in silahIm) g[k] = 0; U_golge.length = 0;
+  for (const p of insanlar) { if (p.gizli) continue; const T1 = TIP[p.tip]; const yak = (G.x - p.x) ** 2 + (G.z - p.z) ** 2; if (yak > 16900 * AY.uzak || !G.icinde(p.x, p.y + .9, p.z, 1.3)) continue; const L = yak > AY.lod ? T1.u : T1.y, i = L.s; if (i >= L.n) continue; L.s++;
+    yq.setFromAxisAngle(YE, p.h); if (p.egim) { egq.setFromAxisAngle(XE, p.egim); yq.multiply(egq); } v1.set(p.x, p.y, p.z); m1.compose(v1, yq, bir); m1.toArray(L.im.instanceMatrix.array, i * 16);
+    const f = p.kare(), a = L.ik.array; if (p.gec < 1) { a[i * 4] = p.eski | 0; a[i * 4 + 1] = f | 0; a[i * 4 + 2] = p.gec; } else { const k = KLIP[p.klip], n = (f | 0) + 1; a[i * 4] = f | 0; a[i * 4 + 1] = n >= k.bas + k.n ? (k.loop ? k.bas : n - 1) : n; a[i * 4 + 2] = f % 1; }
+    const r = L.ir.array, t = p.ton; r[i * 4] = t; r[i * 4 + 1] = t; r[i * 4 + 2] = t; r[i * 4 + 3] = Math.max(0, p.vurul);
+    if (!p.yuzuyor) U_golge.push(p.x, p.y, p.z, p.olu ? .75 : .42);
+    const W = silahIm[p.silah]; if (W && !p.olu && !p.silahsiz && !p.yuzuyor && !p.mesgul && yak < 6400 && g[p.silah] < 40) { const o = (f | 0) * 7, e = T1.el; q1.set(e[o + 3], e[o + 4], e[o + 5], e[o + 6]); if (p.nisan > 0) q1.identity(); v2.set(e[o], e[o + 1] + .02, e[o + 2] + .05); m2.compose(v2, q1, bir); m2.premultiply(m1); m2.toArray(W.instanceMatrix.array, g[p.silah]++ * 16); } }
+  for (const k in TIP) for (const t of [TIP[k].y, TIP[k].u]) { const n = t.s; t.im.count = n; t.im.visible = n > 0; if (n) for (const [a, b] of [[t.im.instanceMatrix, 16], [t.ik, 4], [t.ir, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * b); a.needsUpdate = true; } }
+  for (const k in silahIm) { const w = silahIm[k]; w.count = g[k]; w.visible = g[k] > 0; if (g[k]) { w.instanceMatrix.clearUpdateRanges(); w.instanceMatrix.addUpdateRange(0, g[k] * 16); w.instanceMatrix.needsUpdate = true; } }
 }
-export const U_golge = []; export const AY = { uzak: 1 };
+export const U_golge = []; export const AY = { uzak: 1, lod: 1500, tekerUzak: 8100, aracLod: 900 };

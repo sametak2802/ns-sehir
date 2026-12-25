@@ -4,17 +4,21 @@ TV'de tarayıcıdan açılan, telefonların kumanda olduğu özgün açık düny
 
 - Oyun: `index.html` (GitHub Pages: Settings → Pages → main / root)
 - Kaynak kod: `src/`, `index.src.html`. Derlemek için: `npm install && sh derle.sh`
-- Grafik ayarı adresten de verilebilir: `?g=dusuk`, `?g=orta`, `?g=yuksek`
+- Grafik ayarı adresten de verilebilir: `?g=tv`, `?g=dusuk`, `?g=orta`, `?g=yuksek`
+- TV'de çözünürlük ve kalabalık kendiliğinden ayarlanır, bulunan ayar hatırlanır
 
 ## Kullanılan açık lisanslı malzemeler
 
 | Malzeme | Kaynak | Lisans |
 |---|---|---|
 | İnsan modelleri ve hareketleri (sadeleştirildi) | Microsoft Rocketbox Avatar Library | MIT |
-| Binek, SUV, kamyonet, otobüs, ambulans (sadeleştirildi) | osrf/gazebo_models, Nathan Koenig | CC BY 3.0 |
+| Binek, kamyonet, otobüs, ambulans (uyarlandı; Kayalık arazi aracı bu oyun için yeniden tasarlandı) | osrf/gazebo_models, Nathan Koenig | CC BY 3.0 |
 | Spor araba (sadeleştirildi, logolar çıkarıldı) | Khronos glTF Sample Assets, Car Concept: Eric Chadwick, Darmstadt Graphics Group | CC BY 4.0 |
 | Zemin ve duvar dokuları | ambientCG, OSM2World-default-style üzerinden | CC0 |
-| Motor, lastik, çarpma sesi | Kenney Starter Kit Racing; lastik: Landeplage | CC0 |
+| Motor, lastik sesi | Kenney Starter Kit Racing; lastik: Landeplage | CC0 |
+| Kaza ve sürtme sesleri (karıştırılıp uyarlandı) | Halleck, freesound.org; Stunt Rally (CryHam) üzerinden | CC BY 4.0 |
+| Su sesleri | CGEffex ve JustinBW, freesound.org; Stunt Rally üzerinden | CC BY 4.0 |
+| Yağmur sesi | jimsim, freesound.org; Stunt Rally üzerinden | CC BY 4.0 |
 | Yazı tipleri | Anton, Source Sans 3 | SIL OFL |
 | three.js, PeerJS, qrcode-generator | npm | MIT |
 
