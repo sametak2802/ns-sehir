@@ -45,7 +45,7 @@ export class Insan {
 }
 // insan – bina çarpışması
 export const KATI = { arac: null };
-export function insanIt(p, r = .32) { if (KATI.arac && !p.olu && !p.mesgul) KATI.arac(p, r); for (const k of yakinKutu(p.x, p.z, r)) { if (p.y > k.h - .1) continue; const a = p.x + r - k.x0, b = k.x1 - p.x + r, c = p.z + r - k.z0, d = k.z1 - p.z + r, m = Math.min(a, b, c, d); if (m > 3 && k.tur !== 1 && k.tur !== 3) { } if (m === a) p.x -= a; else if (m === b) p.x += b; else if (m === c) p.z -= c; else p.z += d; p.carp = 1; } }
+export function insanIt(p, r = .32) { if (KATI.arac && !p.olu && !p.mesgul) { KATI.arac(p, r); KATI.esya(p, r); KATI.insan(p); } for (const k of yakinKutu(p.x, p.z, r)) { if (p.y > k.h - .1) continue; const a = p.x + r - k.x0, b = k.x1 - p.x + r, c = p.z + r - k.z0, d = k.z1 - p.z + r, m = Math.min(a, b, c, d); if (m > 3 && k.tur !== 1 && k.tur !== 3) { } if (m === a) p.x -= a; else if (m === b) p.x += b; else if (m === c) p.z -= c; else p.z += d; p.carp = 1; } }
 export function elKonum(p, o) { const t = TIP[p.tip], f = (p.kare() | 0) * 7, s = Math.sin(p.h), c = Math.cos(p.h), x = t.el[f], y = t.el[f + 1], z = t.el[f + 2]; o.set(p.x + x * c + z * s, p.y + y, p.z - x * s + z * c); return o; }
 const yq = new T.Quaternion(), YE = new T.Vector3(0, 1, 0), egq = new T.Quaternion(), XE = new T.Vector3(1, 0, 0);
 export function insanCiz(G) { // G: görünüm {x,y,z,icinde()}
@@ -59,4 +59,4 @@ export function insanCiz(G) { // G: görünüm {x,y,z,icinde()}
   for (const k in TIP) for (const t of [TIP[k].y, TIP[k].u]) { const n = t.s; t.im.count = n; t.im.visible = n > 0; if (n) for (const [a, b] of [[t.im.instanceMatrix, 16], [t.ik, 4], [t.ir, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * b); a.needsUpdate = true; } }
   for (const k in silahIm) { const w = silahIm[k]; w.count = g[k]; w.visible = g[k] > 0; if (g[k]) { w.instanceMatrix.clearUpdateRanges(); w.instanceMatrix.addUpdateRange(0, g[k] * 16); w.instanceMatrix.needsUpdate = true; } }
 }
-export const U_golge = []; export const AY = { uzak: 1, lod: 1500, tekerUzak: 8100, aracLod: 900 };
+export const U_golge = []; export const AY = { uzak: 1, lod: 1500, arac0: 150, aracN: 2, arac1: 900, teker0: 170 };

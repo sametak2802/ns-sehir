@@ -7,12 +7,17 @@ TV'de tarayıcıdan açılan, telefonların kumanda olduğu özgün açık düny
 - Grafik ayarı adresten de verilebilir: `?g=tv`, `?g=dusuk`, `?g=orta`, `?g=yuksek`
 - TV açılışta kendini ölçer: ekran kartının gerçek hızına göre çözünürlük, görüş mesafesi ve kare hızı seçilir. Telefonda MENÜ > Görüntü ölçümü sayıları ekrana yazar, MENÜ > Grafik ile Otomatik / Daha akıcı / Daha net seçilir
 
+- Ada `src/ada.js` içinde (köprü, çevre yolu, havalimanı, zirve yolu, köy, marina), şehir `src/sehir.js` içinde
+- Araç tablosu `src/arac.js`, araç şekilleri `varlik/arac2.bin`, dokuları `varlik/ar_*` (b: büyük, k: küçük, astc: TV için sıkıştırılmış)
+- Helikopter: gaz yükseltir, fren alçaltır, kol yön verir. Biri sahilde, ikisi havalimanında durur
+
 ## Kullanılan açık lisanslı malzemeler
 
 | Malzeme | Kaynak | Lisans |
 |---|---|---|
 | İnsan modelleri ve hareketleri (sadeleştirildi) | Microsoft Rocketbox Avatar Library | MIT |
-| Binek, kamyonet, otobüs, ambulans (uyarlandı; Kayalık arazi aracı bu oyun için yeniden tasarlandı) | osrf/gazebo_models, Nathan Koenig | CC BY 3.0 |
+| Binek, taksi, polis, klasik ve yarış arabaları (sadeleştirildi, rozet ve plakalar kaldırıldı) | NS Yarış oyunundaki Sketchfab modelleri: Evo, Ddiaz Design; Doğan, Andrasfi Games; diğerlerinin yapımcı adları NS Yarış'ta kayıtlı değil, eklenmeli | Evo: CC BY-NC-SA. Hiçbiri ticari kullanılamaz |
+| Kamyonet, otobüs, ambulans (uyarlandı; Kayalık arazi aracı bu oyun için yeniden tasarlandı) | osrf/gazebo_models, Nathan Koenig | CC BY 3.0 |
 | Spor araba (sadeleştirildi, logolar çıkarıldı) | Khronos glTF Sample Assets, Car Concept: Eric Chadwick, Darmstadt Graphics Group | CC BY 4.0 |
 | Zemin ve duvar dokuları | ambientCG, OSM2World-default-style üzerinden | CC0 |
 | Motor, lastik sesi | Kenney Starter Kit Racing; lastik: Landeplage | CC0 |
@@ -22,4 +27,4 @@ TV'de tarayıcıdan açılan, telefonların kumanda olduğu özgün açık düny
 | Yazı tipleri | Anton, Source Sans 3 | SIL OFL |
 | three.js, PeerJS, qrcode-generator | npm | MIT |
 
-Tabelalar, reklamlar, binalar, silah sesleri ve radyo müzikleri bu oyun için üretildi.
+Helikopterler, Palmira Adası, köprü, havalimanı, uçaklar, tekneler, tabelalar, reklamlar, binalar, silah sesleri ve radyo müzikleri bu oyun için üretildi.
