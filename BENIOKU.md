@@ -5,7 +5,7 @@ TV'de tarayıcıdan açılan, telefonların kumanda olduğu özgün açık düny
 - Oyun: `index.html` (GitHub Pages: Settings → Pages → main / root)
 - Kaynak kod: `src/`, `index.src.html`. Derlemek için: `npm install && sh derle.sh`
 - Grafik ayarı adresten de verilebilir: `?g=tv`, `?g=dusuk`, `?g=orta`, `?g=yuksek`
-- TV'de çözünürlük ve kalabalık kendiliğinden ayarlanır, bulunan ayar hatırlanır
+- TV açılışta kendini ölçer: ekran kartının gerçek hızına göre çözünürlük, görüş mesafesi ve kare hızı seçilir. Telefonda MENÜ > Görüntü ölçümü sayıları ekrana yazar, MENÜ > Grafik ile Otomatik / Daha akıcı / Daha net seçilir
 
 ## Kullanılan açık lisanslı malzemeler
 

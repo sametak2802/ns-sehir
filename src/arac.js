@@ -16,7 +16,7 @@ export const ARAC = {
   bus: { m: 'bus', ad: 'OTOBÜS', acc: 4.2, vm: 27, fr: 10, tut: 8, ku: 6, can: 320, r: [[.95, .95, .95], [.9, .35, .15], [.2, .5, .75]] },
   amb: { m: 'amb', ad: 'AMBULANS', acc: 7, vm: 40, fr: 14, tut: 10.5, ku: 2.6, can: 200, r: [[1, 1, 1]], ust: 'siren' } };
 export const SIVIL = ['hb', 'hb', 'hb', 'sedan', 'sedan', 'sedan', 'suv', 'suv', 'pickup', 'pickup', 'taksi', 'taksi', 'spor', 'bus'];
-const MOD = {}; let kapiIm, oyukIm, tekerIm, sirenIm, taksiIm, seritIm; const MAX = 26; export const araclar = [];
+const MOD = {}; let kapiIm, oyukIm, tekerIm, sirenIm, taksiIm, seritIm; const MAX = 40; export const araclar = [];
 export async function aracYukle(sahne, ilerle) {
   const bin = await ikili('arac.bin'); const f = (A, C, k, s, nm) => { const b = new T.BufferAttribute(new C(bin.slice(A[k][0], A[k][0] + A[k][1] * C.BYTES_PER_ELEMENT)), s); b.normalized = !!nm; return b; };
   const G = A => { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', f(A, Float32Array, 'pos', 3)); g.setAttribute('normal', f(A, Int8Array, 'nor', 3, 1)); g.setAttribute('uv', f(A, Uint16Array, 'uv', 2, 1)); g.setIndex(f(A, Uint16Array, 'i', 1)); return g; };

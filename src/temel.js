@@ -23,6 +23,8 @@ export const U = {
   uDizi: { value: null }, uYaprak: { value: null },
 };
 export const DEF = {}; // HAFIF: TV ve zayıf ekran kartı sürümü
+// ton + kontrast + doygunluk: bütün boyalarda aynı
+export const RENK_G = 'vec3 RENK(vec3 c){ c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.); c=sqrt(c); c=mix(c,c*c*(3.-2.*c),.42); float l=dot(c,vec3(.3,.59,.11)); return mix(vec3(l),c,1.15); }\n';
 export const ISIK = /* glsl */`
 #ifdef HAFIF
 precision mediump float; precision mediump int; precision mediump sampler2DArray;
@@ -47,7 +49,7 @@ vec3 isikla(vec3 alb,vec3 n,highp vec3 wp,vec3 bak,float ao,float golgeK,out vec
   lamba=vec3(0.); if(uGece>.01) lamba=texture(uIsik,m).rgb*(uGece*exp(-max(float(wp.y)-3.5,0.)*.16));
   return isikGolge(alb,n,wp,ao,g,lamba);
 }
-vec4 bitir(vec3 c,highp vec3 wp){
+` + RENK_G + `vec4 bitir(vec3 c,highp vec3 wp){
 #ifdef HAFIF
   highp vec3 e=(wp-cameraPosition)*uSisK; float d=min(dot(e,e),40.); c=mix(uSis,c,1./(1.+d+.6*d*d)); c*=uPoz;
 #else
@@ -56,7 +58,7 @@ vec4 bitir(vec3 c,highp vec3 wp){
 #ifdef HDR
   return vec4(c,1.);
 #else
-  c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); return vec4(sqrt(clamp(c,0.,1.)),1.);
+  return vec4(RENK(c),1.);
 #endif
 }
 float rast(highp vec2 p){ highp vec2 q=fract(p*vec2(.1031,.1030)); q+=dot(q,q.yx+33.33); return fract((q.x+q.y)*q.x); }
@@ -71,10 +73,39 @@ void koseIsik(vec3 wp){}
 #endif
 `;
 const uni = (ek = {}) => Object.assign({}, U, ek);
+// ===== TURBO: TV için boyama. Işık hesabı köşelerde yapılır; piksel başına bir doku + sis kalır
+const TV_K = KOSE + /* glsl */`
+uniform mediump vec3 uGunesR,uGok,uYer,uSis,uZenit; uniform highp vec4 uFarP[2]; uniform mediump vec3 uFarY[2]; uniform highp vec4 uFlasP[2]; uniform mediump vec3 uFlasR[2];
+vec3 kIsik(vec3 n,vec3 wp,float ao){ vec3 s=mix(uYer,uGok,n.y*.5+.5)*ao+uGunesR*(max(dot(n,uGunes),0.)*vLam.a)+vLam.rgb*(2.6*(.62+.38*n.y)*mix(ao,1.,.5));
+  for(int i=0;i<2;i++){ if(uFarP[i].w>0.){ vec3 d=wp-uFarP[i].xyz; float r=length(d); d/=r; s+=vec3(1.,.93,.78)*(smoothstep(.80,.97,dot(d,uFarY[i]))*uFarP[i].w*max(dot(n,-d)*.7+.3,0.)*34./(12.+r*r*.09)); } if(uFlasP[i].w>0.){ vec3 d=uFlasP[i].xyz-wp; float r2=dot(d,d); s+=uFlasR[i]*(uFlasP[i].w*max(dot(n,normalize(d))*.6+.4,0.)/(1.+r2*.06)); } } return s; }
+`;
+const TV_P = /* glsl */`
+precision mediump float; precision mediump int; precision mediump sampler2DArray;
+uniform vec3 uGunes,uGunesR,uGok,uYer,uSis,uZenit; uniform highp vec3 uHarita; uniform highp float uSisK; uniform float uGece,uIslak,uPoz;
+` + RENK_G + `vec4 bitir(vec3 c,highp vec3 wp){ highp vec3 e=(wp-cameraPosition)*uSisK; float d=min(dot(e,e),40.); c=mix(uSis,c,1./(1.+d+.6*d*d))*uPoz; return vec4(RENK(c),1.); }
+`;
 
 // ---- Şehir malzemesi: tek doku dizisi, tek program (binalar + yollar + sabit eşyalar)
 export const sehirMlz = new T.ShaderMaterial({ defines: DEF,
   uniforms: uni(), vertexShader: /* glsl */`
+#ifdef TURBO
+` + TV_K + `
+  in vec2 kat; in vec4 renk; out vec2 vUv; flat out ivec2 vKat; out mediump vec3 vIs; out mediump vec3 vTon; out mediump vec4 vCam; out float vUz; out vec3 vP;
+  #ifdef BOYA
+  in vec3 iBoya;
+  #endif
+  void main(){ vec4 p=vec4(position,1.); vec3 n=normal;
+  #ifdef USE_INSTANCING
+    p=instanceMatrix*p; n=mat3(instanceMatrix)*n;
+  #endif
+    vec4 w=modelMatrix*p; vP=w.xyz; vUv=uv; int tp=int(kat.y+.5); bool yer=n.y>.5&&w.y<.7; vKat=ivec2(int(kat.x+.5),tp+(yer?32:0)); vUz=renk.r*510.; vTon=tp>=8?vec3(1.):renk.rgb*renk.rgb;
+  #ifdef BOYA
+    vTon*=iBoya*iBoya;
+  #endif
+    vLam=vec4(0.,0.,0.,1.); if(yer) vIs=mix(uYer,uGok,n.y*.5+.5)*(tp>=8?1.:renk.a); else { koseIsik(w.xyz); if(n.y<=.5) vLam.a=1.; n=normalize(n); float ay=n.y>.5?1.:mix(.60,1.,smoothstep(-.5,11.,w.y)); vIs=kIsik(n,w.xyz,renk.a*ay)*mix(ay,1.,.45); }
+    vCam=vec4(0.); if(tp>=1&&tp<=5){ vec3 V=normalize(cameraPosition-w.xyz),R=reflect(-V,n); float f=1.-abs(dot(V,n)); f*=f; vCam=vec4(mix(uSis,uZenit,clamp(R.y*1.8+.15,0.,1.))+uGunesR*pow(max(dot(R,uGunes),0.),24.)*.5,(.20+.62*f*f)*(1.-uGece*.7)); }
+    gl_Position=projectionMatrix*viewMatrix*w; }
+#else
   in vec2 kat; in vec4 renk; out vec2 vUv; flat out vec2 vKat; out vec4 vRenk; out vec3 vN,vP;
   #ifdef BOYA
   in vec3 iBoya;
@@ -87,8 +118,31 @@ export const sehirMlz = new T.ShaderMaterial({ defines: DEF,
   #ifdef BOYA
   vRenk.rgb*=iBoya;
   #endif
-  gl_Position=projectionMatrix*viewMatrix*w; }`,
-  fragmentShader: ISIK + /* glsl */`
+  gl_Position=projectionMatrix*viewMatrix*w; }
+#endif
+`,
+  fragmentShader: /* glsl */`
+#ifdef TURBO
+` + TV_P + /* glsl */`
+  uniform sampler2DArray uDizi; uniform sampler2D uIsik,uGolge; uniform highp vec4 uFarP[2]; uniform vec3 uFarY[2];
+  in highp vec2 vUv; flat in ivec2 vKat; in vec3 vIs; in vec3 vTon; in vec4 vCam; in highp float vUz; in highp vec3 vP; out vec4 cik;
+  float rast(highp vec2 p){ highp vec2 q=fract(p*vec2(.1031,.1030)); q+=dot(q,q.yx+33.33); return fract((q.x+q.y)*q.x); }
+  void main(){
+    int tip=vKat.y&31; bool yer=vKat.y>=32; vec4 t=texture(uDizi,vec3(tip>=8?vP.xz*.11:vUv,float(vKat.x))); vec3 alb=t.rgb*t.rgb*vTon; vec3 is=vIs;
+    if(yer){
+      if(tip>=8){ highp float a=vUv.x,b=vUv.y; float aa=max(fwidth(a)+fwidth(b),.02); alb*=1.2; if(aa<1.6){ float e=float(min(b,vUz-b)),x=abs(float(a)),k; vec3 kr=vec3(.7);
+          if(e>6.5){ if(tip==8){ float o=1.-smoothstep(.06-aa,.06+aa,abs(x-.16)),q=1.-smoothstep(.07-aa,.07+aa,abs(x-3.9)); k=max(o,q*step(.5,float(fract(b/7.)))); kr=o>.02?vec3(.75,.46,.05):kr; } else { k=(1.-smoothstep(.07-aa,.07+aa,x))*step(.45,float(fract(b/6.))); kr=vec3(.75,.55,.18); } }
+          else { float yr=tip==8?8.4:5.; k=step(1.6,e)*step(e,4.6)*step(x,yr)*smoothstep(.5-aa,.5+aa,abs(float(fract(a/1.1))-.5)*2.)*.85; float gl=(b<vUz-b)?-float(a):float(a); k=max(k,(1.-smoothstep(.22-aa,.22+aa,abs(e-5.5)))*step(.2,gl)*step(gl,yr)); }
+          alb=mix(alb,kr*(.5+t.g),min(k*(.5+t.g*1.6)/(1.+aa),.9)); } }
+      highp vec2 m=(vP.xz-uHarita.xy)*uHarita.z; is+=uGunesR*(uGunes.y*.86*(1.-texture(uGolge,m).r));
+      if(uGece>.01){ vec3 lam=texture(uIsik,m).rgb*uGece; is+=lam*2.6; if(uFarP[0].w>0.){ highp vec3 d=vP-uFarP[0].xyz; highp float r2=dot(d,d); if(r2<2500.){ float c=dot(vec3(d*inversesqrt(r2)),uFarY[0]); is+=vec3(1.,.93,.78)*(smoothstep(.80,.97,c)*uFarP[0].w*14./(12.+float(r2)*.09)); } } if(uIslak>.02) is+=lam*uIslak*.8; }
+      alb*=1.-.35*uIslak; cik=bitir(alb*is+uSis*(uIslak*.06),vP); return; }
+    vec3 c=alb*is;
+    if(tip>=1&&tip<=5){ c=mix(c,vCam.rgb,t.a*vCam.a); if(uGece>.01&&t.a>.3){ highp vec2 h=tip==1?vec2(2.):tip==2?vec2(6.):tip==3?vec2(4.,8.):tip==4?vec2(6.,2.):vec2(1.); float r=rast(floor(vUv*h)+floor(vP.xz*.004)*7.); float yan=step(tip==5?.18:tip==1?.52:.60,r); float r2=fract(r*17.3); vec3 ic=mix(vec3(1.,.62,.28),vec3(.72,.86,1.),step(tip==1?.86:.45,r2))*(.35+r2*.65); vec3 dk=t.rgb*t.rgb; c+=(tip==5?mix(ic,vec3(1.,.80,.52),.55)*(dk*5.+.10):ic*(dk*4.2+.16))*(t.a*yan*uGece); } }
+    else if(tip==6) c+=t.rgb*t.rgb*(t.a*(.25+uGece*2.6)); else if(tip==7) c+=alb*(.15+uGece*1.1);
+    cik=bitir(c,vP); }
+#else
+` + ISIK + /* glsl */`
   uniform sampler2DArray uDizi; in highp vec2 vUv; flat in highp vec2 vKat; in highp vec4 vRenk; in highp vec3 vN,vP; out vec4 cik;
   float cizgi(float x,float c,float w,float aa){ return 1.-smoothstep(w-aa,w+aa,abs(x-c)); }
   void main(){
@@ -122,14 +176,29 @@ export const sehirMlz = new T.ShaderMaterial({ defines: DEF,
       if(su>.01){ float f=.06+.8*pow(1.-max(V.y,0.),4.); c=c*(1.-.45*su)+gokRengi(reflect(-V,vec3(0.,1.,0.)))*f*su; c+=lam*su*(.16+f*1.1); }
     }
     cik=bitir(c+emis,vP);
-  }`, glslVersion: T.GLSL3 });
+  }
+#endif
+`, glslVersion: T.GLSL3 });
 
 // ---- Yaprak / bitki
 export const yaprakMlz = new T.ShaderMaterial({ defines: DEF,
-  uniforms: uni(), side: T.DoubleSide, glslVersion: T.GLSL3, vertexShader: KOSE + /* glsl */`
+  uniforms: uni(), side: T.DoubleSide, glslVersion: T.GLSL3, vertexShader: `
+#ifdef TURBO
+` + TV_K + `
+  uniform float uZaman; in vec4 renk; out vec2 vUv; out mediump vec3 vIs; out vec3 vP;
+  void main(){ vec4 w=modelMatrix*vec4(position,1.); w.xz+=sin(uZaman*1.3+w.x*.4+w.z*.3)*.06*renk.a*vec2(1.,.6); vP=w.xyz; vUv=uv; koseIsik(vP); vLam.a=.35+.65*vLam.a; vec3 V=normalize(cameraPosition-vP); vIs=(kIsik(normalize(normal),vP,.55+.45*normal.y)+uGunesR*max(dot(-V,uGunes),0.)*.35)*renk.rgb*vec3(1.02,.92,.80); gl_Position=projectionMatrix*viewMatrix*w; }
+#else
+` + KOSE + /* glsl */`
   uniform float uZaman; in vec4 renk; out vec2 vUv; out vec3 vN,vP; out vec4 vRenk;
-  void main(){ vec4 w=modelMatrix*vec4(position,1.); w.xz+=sin(uZaman*1.3+w.x*.4+w.z*.3)*.06*renk.a*vec2(1.,.6); vP=w.xyz; vN=normal; vUv=uv; vRenk=renk; koseIsik(vP); gl_Position=projectionMatrix*viewMatrix*w; }`,
-  fragmentShader: ISIK + /* glsl */`
+  void main(){ vec4 w=modelMatrix*vec4(position,1.); w.xz+=sin(uZaman*1.3+w.x*.4+w.z*.3)*.06*renk.a*vec2(1.,.6); vP=w.xyz; vN=normal; vUv=uv; vRenk=renk; koseIsik(vP); gl_Position=projectionMatrix*viewMatrix*w; }
+#endif
+`,
+  fragmentShader: `
+#ifdef TURBO
+` + TV_P + `
+  uniform sampler2D uYaprak; in highp vec2 vUv; in vec3 vIs; in highp vec3 vP; out vec4 cik; void main(){ vec4 t=texture(uYaprak,vUv); if(t.a<.42) discard; cik=bitir(t.rgb*t.rgb*vIs,vP); }
+#else
+` + ISIK + /* glsl */`
   uniform sampler2D uYaprak; in highp vec2 vUv; in highp vec3 vN,vP; in highp vec4 vRenk; out vec4 cik;
 #ifdef HAFIF
   in vec4 vLam;
@@ -141,14 +210,32 @@ export const yaprakMlz = new T.ShaderMaterial({ defines: DEF,
 #else
     vec3 c=isikla(alb,n,vP,V,.55+.45*n.y,.0,lam);
 #endif
-    c+=alb*uGunesR*max(dot(-V,uGunes),0.)*.35; cik=bitir(c,vP); }` });
+    c+=alb*uGunesR*max(dot(-V,uGunes),0.)*.35; cik=bitir(c,vP); }
+#endif
+` });
 
 // ---- Araç gövdesi (InstancedMesh): iRenk.rgb boya, iRenk.w hasar
-const instKafa = KOSE + /* glsl */`in vec4 iRenk; out vec2 vUv; out vec3 vN,vP,vL; out vec4 vRenk;
+const instKafa = `
+#ifdef TURBO
+` + TV_K + `
+  in vec4 iRenk; out vec2 vUv; out mediump vec3 vIs,vYan; out mediump vec4 vRenk; out vec3 vP; uniform mediump float uParlak;
+#else
+` + KOSE + /* glsl */`in vec4 iRenk; out vec2 vUv; out vec3 vN,vP,vL; out vec4 vRenk;
+#endif
   vec3 ezik(vec3 p,float h){ if(h<.12) return p; vec3 q=floor(p*vec3(2.6,3.,2.2)+.5); float r=fract(sin(dot(q,vec3(12.9,78.2,37.7)))*4375.5), k=smoothstep(.12,1.,h)*smoothstep(.25,.6,p.y); float uc=smoothstep(.45,1.,abs(p.z)/2.3); vec3 d=vec3(-sign(p.x)*r*.16,-r*.10,-sign(p.z)*(r*.30+.06)*uc); d+=.05*sin(p.zxy*vec3(7.,9.,8.)); return p+d*k; }
-  void main(){ vec4 w=modelMatrix*(instanceMatrix*vec4(ezik(position,iRenk.w),1.)); vL=position; vP=w.xyz; vN=mat3(instanceMatrix)*normal; vUv=uv; vRenk=iRenk; koseIsik(vP); gl_Position=projectionMatrix*viewMatrix*w; }`;
+#ifdef TURBO
+  void main(){ vec4 w=modelMatrix*(instanceMatrix*vec4(ezik(position,iRenk.w),1.)); vP=w.xyz; vec3 n=normalize(mat3(instanceMatrix)*normal); vUv=uv; vRenk=iRenk; vRenk.rgb*=1.25; koseIsik(vP); float h=iRenk.w,kr=1.-.45*h; if(h>.96) kr=.05; vIs=kIsik(n,vP,.55+.45*smoothstep(-.6,.6,n.y+position.y*.6))*kr; vec3 V=normalize(cameraPosition-vP),R=reflect(-V,n); float f=(.10+.75*pow(1.-max(dot(V,n),0.),4.))*uParlak*(1.-h*.8); float g=max(dot(R,uGunes),0.); g*=g; g*=g; g*=g; g*=g; g*=g; vYan=((R.y>0.?mix(uSis,uZenit,min(R.y*(2.4-1.5*R.y),1.)):mix(uSis,uYer*.35,min(-R.y*5.,1.)))+vLam.rgb*.6)*f+uGunesR*g*.6*uParlak*(1.-h); gl_Position=projectionMatrix*viewMatrix*w; }
+#else
+  void main(){ vec4 w=modelMatrix*(instanceMatrix*vec4(ezik(position,iRenk.w),1.)); vL=position; vP=w.xyz; vN=mat3(instanceMatrix)*normal; vUv=uv; vRenk=iRenk; koseIsik(vP); gl_Position=projectionMatrix*viewMatrix*w; }
+#endif
+`;
 export function aracMlz(tex, ek = {}) {
-  return new T.ShaderMaterial({ defines: DEF, uniforms: uni({ uTex: { value: tex }, uParlak: { value: ek.parlak ?? 1 } }), glslVersion: T.GLSL3, side: ek.cift ? T.DoubleSide : T.FrontSide, vertexShader: instKafa, fragmentShader: ISIK + /* glsl */`
+  return new T.ShaderMaterial({ defines: DEF, uniforms: uni({ uTex: { value: tex }, uParlak: { value: ek.parlak ?? 1 } }), glslVersion: T.GLSL3, side: ek.cift ? T.DoubleSide : T.FrontSide, vertexShader: instKafa, fragmentShader: `
+#ifdef TURBO
+` + TV_P + `
+  uniform sampler2D uTex; in highp vec2 vUv; in vec3 vIs,vYan; in vec4 vRenk; in highp vec3 vP; out vec4 cik; void main(){ vec4 t=texture(uTex,vUv); vec3 b=t.rgb*t.rgb; cik=bitir(mix(b,b*vRenk.rgb,t.a)*vIs+vYan*max(t.a,b.g<.05?.9:.2),vP); }
+#else
+` + ISIK + /* glsl */`
   uniform sampler2D uTex; uniform float uParlak; in highp vec2 vUv; in highp vec3 vN,vP,vL; in highp vec4 vRenk; out vec4 cik;
 #ifdef HAFIF
   in vec4 vLam;
@@ -167,17 +254,38 @@ export function aracMlz(tex, ek = {}) {
     float f=(mix(.05,.10,max(parla,cam))+.75*pow(1.-ndv,4.))*uParlak*(1.-has*.75);
     vec3 yans=R.y>0.?gokRengi(R):mix(uSis,uYer*.35,min(-R.y*5.,1.)); yans+=lam*.8*smoothstep(.2,.9,R.y);
     c=mix(c,yans,f*max(parla,cam)*.85+f*.12); { float sp=max(dot(R,uGunes),0.); sp*=sp; sp*=sp; sp*=sp; sp*=sp; sp*=sp; c+=uGunesR*sp*sp*.7*max(parla,cam)*(1.-has); }
-    cik=bitir(c,vP); }` });
+    cik=bitir(c,vP); }
+#endif
+` });
 }
 
 // ---- İnsanlar: kemik paleti dokusundan, örnekli çizim (işlemci yükü sıfıra yakın)
 export function insanMlz(tex, palet, w, h) {
-  return new T.ShaderMaterial({ defines: DEF, uniforms: uni({ uTex: { value: tex }, uPal: { value: palet } }), glslVersion: T.GLSL3, side: T.DoubleSide, vertexShader: KOSE + /* glsl */`
-  uniform highp sampler2D uPal; in vec2 kemik; in float agir; in vec4 iKare; in vec4 iRenk; out vec2 vUv; out vec3 vN,vP; out vec4 vRenk;
+  return new T.ShaderMaterial({ defines: DEF, uniforms: uni({ uTex: { value: tex }, uPal: { value: palet } }), glslVersion: T.GLSL3, side: T.DoubleSide, vertexShader: `
+#ifdef TURBO
+` + TV_K + `
+  out mediump vec3 vIs; out vec3 vP; out vec2 vUv;
+#else
+` + KOSE + `
+  out vec2 vUv; out vec3 vN,vP; out vec4 vRenk;
+#endif
+` + /* glsl */`
+  uniform highp sampler2D uPal; in vec2 kemik; in float agir; in vec4 iKare; in vec4 iRenk;
   mat4 K(float b,float f){ int x=int(b+.5)*3,y=int(f+.5); vec4 a=texelFetch(uPal,ivec2(x,y),0),c=texelFetch(uPal,ivec2(x+1,y),0),d=texelFetch(uPal,ivec2(x+2,y),0); return transpose(mat4(a,c,d,vec4(0.,0.,0.,1.))); }
   void main(){ mat4 A=K(kemik.x,iKare.x)*agir+K(kemik.y,iKare.x)*(1.-agir); if(iKare.z>.01) A=A*(1.-iKare.z)+(K(kemik.x,iKare.y)*agir+K(kemik.y,iKare.y)*(1.-agir))*iKare.z;
-    mat4 M=instanceMatrix*A; vec4 w=M*vec4(position,1.); vP=w.xyz; vN=mat3(M)*normal; vUv=uv; vRenk=iRenk; koseIsik(vP); gl_Position=projectionMatrix*viewMatrix*w; }`,
-  fragmentShader: ISIK + /* glsl */`
+    mat4 M=instanceMatrix*A; vec4 w=M*vec4(position,1.); vP=w.xyz; vUv=uv;
+#ifdef TURBO
+    vec3 n=normalize(mat3(M)*normal); koseIsik(vP); vec3 V=normalize(cameraPosition-vP); float kn=1.-abs(dot(n,V)); vIs=(kIsik(n,vP,.8)+(uGok*.5+vLam.rgb)*kn*kn*kn*1.2)*iRenk.rgb*1.15+vec3(.5,.07,.05)*iRenk.w;
+#else
+    vN=mat3(M)*normal; vRenk=iRenk; koseIsik(vP);
+#endif
+    gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `
+#ifdef TURBO
+` + TV_P + `
+  uniform sampler2D uTex; in highp vec2 vUv; in vec3 vIs; in highp vec3 vP; out vec4 cik; void main(){ vec4 t=texture(uTex,vUv); if(t.a<.45) discard; cik=bitir(t.rgb*t.rgb*vIs,vP); }
+#else
+` + ISIK + /* glsl */`
   uniform sampler2D uTex; in highp vec2 vUv; in highp vec3 vN,vP; in highp vec4 vRenk; out vec4 cik;
 #ifdef HAFIF
   in vec4 vLam;
@@ -189,7 +297,9 @@ export function insanMlz(tex, palet, w, h) {
 #else
     vec3 c=isikla(alb,n,vP,V,.8,.85,lam);
 #endif
-    c+=alb*(uGok*.5+lam)*pow(max(1.-max(dot(n,V),0.),.001),3.)*1.2; c+=vec3(1.,.15,.1)*vRenk.w*.5; cik=bitir(c,vP); }` });
+    c+=alb*(uGok*.5+lam)*pow(max(1.-max(dot(n,V),0.),.001),3.)*1.2; c+=vec3(1.,.15,.1)*vRenk.w*.5; cik=bitir(c,vP); }
+#endif
+` });
 }
 
 // ---- Işık huzmesi / parçacık / işaretçi (toplamalı, tek çizim)
