@@ -41,11 +41,11 @@ export class Insan {
   kare() { const k = KLIP[this.klip]; let f = this.kt * k.fps; f = k.loop ? f % k.n : Math.min(f, k.n - 1.001); return k.bas + f; }
   canli(dt) { const k = KLIP[this.klip]; this.kt += dt * (k.hiz ? kis(this.hv / k.hiz, .35, 1.7) : 1); if (this.gec < 1) this.gec = Math.min(1, this.gec + dt * 7); if (this.vurul > 0) this.vurul -= dt * 4; }
   // yürüme hızına göre klip seç
-  yuruyus() { const s = this.hv, n = this.nisan > 0; if (n) this.oyna(s > 2.4 ? 'nisankos' : s > .4 ? 'nisanyuru' : 'nisan'); else this.oyna(s > 4.4 ? 'depar' : s > 2.1 ? 'kos' : s > .25 ? 'yuru' : 'idle'); }
+  yuruyus() { const s = this.hv, n = this.nisan > 0; if (n) this.oyna(s > 2.4 ? 'nisankos' : s > .4 ? 'nisanyuru' : 'nisan'); else this.oyna(s > 4.7 ? 'depar' : s > 2.35 ? 'kos' : s > .2 ? 'yuru' : 'idle'); }
 }
 // insan – bina çarpışması
 export const KATI = { arac: null };
-export function insanIt(p, r = .32) { if (KATI.arac && !p.olu && !p.mesgul) { KATI.arac(p, r); KATI.esya(p, r); KATI.insan(p); } for (const k of yakinKutu(p.x, p.z, r)) { if (p.y > k.h - .1) continue; const a = p.x + r - k.x0, b = k.x1 - p.x + r, c = p.z + r - k.z0, d = k.z1 - p.z + r, m = Math.min(a, b, c, d); if (m > 3 && k.tur !== 1 && k.tur !== 3) { } if (m === a) p.x -= a; else if (m === b) p.x += b; else if (m === c) p.z -= c; else p.z += d; p.carp = 1; } }
+export function insanIt(p, r = .32) { if (KATI.arac && !p.olu && !p.mesgul) { KATI.arac(p, r); KATI.esya(p, r); KATI.insan(p); } for (const k of yakinKutu(p.x, p.z, r)) { if (p.y > k.h - .1) continue; if (k.c !== undefined && p.y > k.c - .6 && p.x > k.x0 && p.x < k.x1 && p.z > k.z0 && p.z < k.z1) { const e = r + .36; if (k.x1 - k.x0 > 3) { p.x = kis(p.x, k.x0 + e, k.x1 - e); p.z = kis(p.z, k.z0 + e, k.z1 - e); } continue; } const a = p.x + r - k.x0, b = k.x1 - p.x + r, c = p.z + r - k.z0, d = k.z1 - p.z + r, m = Math.min(a, b, c, d); if (m > 3 && k.tur !== 1 && k.tur !== 3) { } if (m === a) p.x -= a; else if (m === b) p.x += b; else if (m === c) p.z -= c; else p.z += d; p.carp = 1; } }
 export function elKonum(p, o) { const t = TIP[p.tip], f = (p.kare() | 0) * 7, s = Math.sin(p.h), c = Math.cos(p.h), x = t.el[f], y = t.el[f + 1], z = t.el[f + 2]; o.set(p.x + x * c + z * s, p.y + y, p.z - x * s + z * c); return o; }
 const yq = new T.Quaternion(), YE = new T.Vector3(0, 1, 0), egq = new T.Quaternion(), XE = new T.Vector3(1, 0, 0);
 export function insanCiz(G) { // G: görünüm {x,y,z,icinde()}

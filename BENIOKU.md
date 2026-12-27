@@ -8,8 +8,11 @@ TV'de tarayıcıdan açılan, telefonların kumanda olduğu özgün açık düny
 - TV açılışta kendini ölçer: ekran kartının gerçek hızına göre çözünürlük, görüş mesafesi ve kare hızı seçilir. Telefonda MENÜ > Görüntü ölçümü sayıları ekrana yazar, MENÜ > Grafik ile Otomatik / Daha akıcı / Daha net seçilir
 
 - Ada `src/ada.js` içinde (köprü, çevre yolu, havalimanı, zirve yolu, köy, marina), şehir `src/sehir.js` içinde
+- Doğu Yakası `src/dogu.js` içinde: geçit, Kızıltaş Çölü, Neon Vadi, nehir, Karaçam Ormanı, Ayna Gölü, gözlemevi. Tabela yazıları da orada çizilir
+- Tekerlekler `src/jant.js` içinde kodla çizilir (eksen hep düz). Yeni araba eklenince `JANT` tablosuna satır ekle
+- Çatılar: `kutuEkle(...).c` çatı yüksekliğidir; bu değer varsa üstüne inilir ve yürünür
 - Araç tablosu `src/arac.js`, araç şekilleri `varlik/arac2.bin`, dokuları `varlik/ar_*` (b: büyük, k: küçük, astc: TV için sıkıştırılmış)
-- Helikopter: gaz yükseltir, fren alçaltır, kol yön verir. Biri sahilde, ikisi havalimanında durur
+- Helikopter: gaz yükseltir, fren alçaltır, kol yön verir. Sahilde, havalimanında, hastanenin ve Güneş Sarayı'nın çatısında, Hurda Pist'te durur. Havadayken İN'e iki kez basınca paraşütle atlanır
 
 ## Kullanılan açık lisanslı malzemeler
 
@@ -27,4 +30,4 @@ TV'de tarayıcıdan açılan, telefonların kumanda olduğu özgün açık düny
 | Yazı tipleri | Anton, Source Sans 3 | SIL OFL |
 | three.js, PeerJS, qrcode-generator | npm | MIT |
 
-Helikopterler, Palmira Adası, köprü, havalimanı, uçaklar, tekneler, tabelalar, reklamlar, binalar, silah sesleri ve radyo müzikleri bu oyun için üretildi.
+Tekerlekler, helikopterler, Palmira Adası, Doğu Yakası, köprüler, havalimanı, uçaklar, tekneler, tabelalar, reklamlar, binalar, silah sesleri ve radyo müzikleri bu oyun için üretildi.
