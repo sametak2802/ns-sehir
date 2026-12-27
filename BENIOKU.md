@@ -23,6 +23,8 @@ TV'de tarayıcıdan açılan, telefonların kumanda olduğu özgün açık düny
 - Tekneler `src/tekne.js`: sürat teknesi (Poyraz 28), balıkçı (Ekmek Teknesi) ve Selim'in yatı. Fiziği `tekneSur`, bağlı durdukları yerler `dunya.js` içinde `TKY`
 - Ara sahneler `src/sinema.js` (kamera, altyazı, siyah bant, müzik); sahnelerin kendisi `src/gorev.js` içinde: `acilis`, `yatFilm`, `kraliceFilm`, `sonFilm`, `iskeleFilm`. Garaj seti `uretim/garaj.py` ile Blender'da ışıklandırıldı, `varlik/garaj.*`. `?film=0` açılış filmini atlar
 - Görevler `src/gorev.js` içindeki `BOLUM` listesinde; kayıt görevin adına (`id`) göre tutulur, araya yeni görev eklenebilir. Telefonda GÖREV düğmesi listeyi açar
+- Dükkân içleri: `uretim/vitrin.py` 12 odayı Blender'da çizer, `vitrin_paket.py` ile `varlik/vitrin.*` dosyasına toplanır. Oyunda camın arkası `temel.js` içindeki `vitrin()` ile derinlikli görünür; hangi dükkân olduğu tabelaya göre `sehir.js` içinde `vitrin(...)` ile seçilir
+- Uzaktaki arabalar: `src/arac.js` içinde `uzakG` (orta ayrıntılı kaporta + sade tekerlek)
 - Kalabalık: `src/insan.js` ve `src/halk.json`; uzaktaki insanlar tek çizimle basılır
 - Helikopter: gaz yükseltir, fren alçaltır, kol yön verir. Sahilde, havalimanında, hastanenin ve Güneş Sarayı'nın çatısında, Hurda Pist'te durur. Havadayken İN'e iki kez basınca paraşütle atlanır
 

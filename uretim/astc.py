@@ -22,7 +22,7 @@ if 'insan' in sys.argv:
     for f in sorted(glob.glob(V+'*.webp')):
         k=os.path.basename(f)[:-5]
         if k.startswith(('arac','golge.','simge','ar_','gok','yaprak')) : continue
-        a=np.array(Image.open(f).convert('RGBA')); yaz(k+'.astc',[np.ascontiguousarray(a)],6 if k in('yaprak','gok') or k[0]=='s' and len(k)==2 else 5,40.0)
+        a=np.array(Image.open(f).convert('RGBA')); yaz(k+'.astc',[np.ascontiguousarray(a)],6 if k in('yaprak','gok','vitrin') or k[0]=='s' and len(k)==2 else 5,40.0)
 if 'araba' in sys.argv:
     for f in sorted(glob.glob(V+'ar_*k.webp')):
         k=os.path.basename(f)[:-5]; yaz(k+'.astc',[np.ascontiguousarray(np.array(Image.open(f).convert('RGBA')))],5,40.0)
@@ -33,3 +33,5 @@ if 'yaprak' in sys.argv: yaz('yaprak.astc',[np.ascontiguousarray(np.array(Image.
 
 for q in sys.argv:
     if q.startswith('ar_'): yaz(q+'.astc',[np.ascontiguousarray(np.array(Image.open(V+q+'.webp').convert('RGBA')))],5,40.0)
+
+if 'vitrin' in sys.argv: yaz('vitrin.astc',[np.ascontiguousarray(np.array(Image.open(V+'vitrin.webp').convert('RGBA')))],6,40.0)
