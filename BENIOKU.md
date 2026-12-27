@@ -18,6 +18,7 @@ TV'de tarayıcıdan açılan, telefonların kumanda olduğu özgün açık düny
 - Gölgeler: uzak harita `src/sehir.js`, oyuncunun çevresindeki keskin gölge `src/golge.js`, araç ve insan gölgesi `temel.js` içinde `yereGolge`. `?yg=0` keskin gölgeyi kapatır (hız karşılaştırmak için)
 - Bisiklet ve göz hizası gidon `src/bisiklet.js`, savrulan kırıklar `src/kirik.js`, göz hizası kamera `dunya.js` içinde `gozKam`. Telefonda KAMERA, klavyede V
 - Bina yüzeyleri Blender'da ışıklandırılıp dokuya yazıldı: `uretim/cephe_pisir.py`, sonra `kat2.py` ve `astc.py`. `uretim/` klasörü oyunda yüklenmez, resimleri yeniden üretmek içindir
+- Araba kapıları: `src/kapi.js` her modelin kendi ön kapısını kaportadan keser (`src/kapi.json`, üreten `uretim/yan.py` ve `uretim/kapi.py`), menteşesinden açar. Spor arabada yukarı kalkar, otobüste kayar. İçeride koltuk, direksiyon ve torpido vardır
 - Helikopter: gaz yükseltir, fren alçaltır, kol yön verir. Sahilde, havalimanında, hastanenin ve Güneş Sarayı'nın çatısında, Hurda Pist'te durur. Havadayken İN'e iki kez basınca paraşütle atlanır
 
 ## Kullanılan açık lisanslı malzemeler

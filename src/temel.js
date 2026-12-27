@@ -259,7 +259,7 @@ export function yansKur() { // yansıma dokusu: R bina kütlesi, G pencere/lamba
   for (let i = 0; i < N * N; i++) { d[i * 4] = R[i] * 255; d[i * 4 + 1] = Math.min(255, G[i] * 255); d[i * 4 + 3] = 255; } const t = new T.DataTexture(d, N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; YANS.value = t; }
 const EZIK = /* glsl */`vec3 ezik(vec3 p,float h){ if(h<.12) return p; vec3 q=floor(p*vec3(2.6,3.,2.2)+.5); float r=fract(sin(dot(q,vec3(12.9,78.2,37.7)))*4375.5), k=smoothstep(.12,1.,h)*smoothstep(.25,.6,p.y); float uc=smoothstep(.45,1.,abs(p.z)/2.3); vec3 d=vec3(-sign(p.x)*r*.16,-r*.10,-sign(p.z)*(r*.30+.06)*uc); d+=.05*sin(p.zxy*vec3(7.,9.,8.)); return p+d*k; }`;
 export function arabaMlz(renk, yon, ek = {}) {
-  return new T.ShaderMaterial({ defines: ek.teker ? Object.assign({ TEKER: 1 }, DEF) : DEF, uniforms: uni({ uTex: { value: renk }, uYon: { value: yon }, uYans: YANS }), glslVersion: T.GLSL3, side: ek.cift ? T.DoubleSide : T.FrontSide, vertexShader: /* glsl */`
+  return new T.ShaderMaterial({ defines: ek.teker ? Object.assign({ TEKER: 1 }, DEF) : ek.kapi ? Object.assign({ KAPI: ek.kapi }, DEF) : DEF, uniforms: uni({ uTex: { value: renk }, uYon: { value: yon }, uYans: YANS, uKp: { value: ek.kp || null } }), glslVersion: T.GLSL3, side: ek.cift ? T.DoubleSide : T.FrontSide, vertexShader: /* glsl */`
 #ifdef HAFIF
 #define QP mediump
 #else
@@ -270,7 +270,13 @@ export function arabaMlz(renk, yon, ek = {}) {
 #ifdef TEKER
   in vec4 aT; out QP vec4 vT; out QP vec3 vNn;
 #endif
+#ifdef KAPI
+  in vec2 iKap; flat out vec2 vKp; out highp vec3 vLk;
+#endif
   void main(){ mat3 M=mat3(instanceMatrix); vec4 w=modelMatrix*(instanceMatrix*vec4(ezik(position,iRenk.w),1.)); vP=w.xyz; vUv=uv; vX=normalize(M[0]); vY=normalize(M[1]); vRenk=iRenk; vec3 n=normalize(M*normal);
+#ifdef KAPI
+    vKp=iKap; vLk=position;
+#endif
 #ifdef TEKER
     vP=(modelMatrix*(instanceMatrix*vec4(position,1.))).xyz; w=vec4(vP,1.); vT=aT; vNn=normalize(vX*normal.x+cross(vX,vY)*normal.z+vY*normal.y);
 #endif
@@ -287,11 +293,20 @@ export function arabaMlz(renk, yon, ek = {}) {
 #ifdef TEKER
   in vec4 vT; in vec3 vNn;
 #endif
+#ifdef KAPI
+  flat in highp vec2 vKp; in highp vec3 vLk; uniform highp vec3 uKp[8];
+#endif
   void main(){
+#ifdef KAPI
+    highp float ks=1.; for(int i=0;i<8;i++) ks=min(ks,dot(uKp[i].xy,vLk.zy)+uKp[i].z); bool kic=ks>0.&&abs(vLk.x)>.42&&(vLk.x>0.?vKp.x>.5:vKp.y>.5); if(kic==(KAPI==1)) discard;
+#endif
 #ifdef TEKER
     vec4 q=vec4(0.,0.,0.,abs(vT.a)),t=vec4(vT.a<0.?vT.rgb*sqrt(vRenk.rgb):vT.rgb,0.); vec3 n=normalize(vNn);
 #else
     vec4 t=texture(uTex,vUv),q=texture(uYon,vUv); vec3 nl=q.xyz*2.-1.; highp vec3 vZ=cross(vX,vY); vec3 n=normalize(vec3(vX*nl.x+vY*nl.y+vZ*nl.z));
+#endif
+#ifdef KAPI
+    if(!gl_FrontFacing){ n=-n; if(t.a>.4) t=vec4(.46,.46,.47,0.); q.a=.2; }
 #endif
     float has=vRenk.w,boya=min(1.,t.a*2.8),gl=q.a*(1.-has*.85); vec3 b=t.rgb*t.rgb; b*=1.-t.a*(1.-boya)*2.; vec3 alb=mix(b,b*vRenk.rgb*.62,boya)*(1.-has*.45); /* panel aralarında beyaz nokta kalmasın */ alb*=1.-smoothstep(.955,.99,has)*.94;
     vec3 V=normalize(vec3(cameraPosition-vP)); float nv=max(dot(n,V),0.); vec3 R=reflect(-V,n); float ust=max(R.y,0.),a=1.-ust; a*=a; vec3 gok=mix(uZenit,uSis,a*a);
