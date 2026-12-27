@@ -423,7 +423,7 @@ export function insanMlz(tex, palet, uzak) { // uzak: köşe verisi dokudan okun
 #endif
     mat4 M=instanceMatrix*A; vec4 w=M*vec4(PO,1.); vP=w.xyz; vUv=UV0;
 #ifdef TURBO
-    vec3 n=normalize(mat3(M)*NO); koseIsik(vP); vec3 V=normalize(cameraPosition-vP); float kn=1.-abs(dot(n,V)); vIs=(kIsik(n,vP,.8)+(uGok*.5+vLam.rgb)*kn*kn*kn*1.2)*1.15+vec3(.5,.07,.05)*iRenk.w; vTon=PO.y>1.50?vec3(1.):iRenk.rgb;
+    vec3 n=normalize(mat3(M)*NO); koseIsik(vP); vec3 V=normalize(cameraPosition-vP); float kn=1.-abs(dot(n,V)); vIs=(kIsik(n,vP,.8)+(uGok*.5+vLam.rgb)*kn*kn*kn*1.2)*1.15+vec3(.5,.07,.05)*iRenk.w; float ek=min(iRenk.r,min(iRenk.g,iRenk.b)); ek=ek>1.15?ek:1.; /* film ışığı: yüze de vurur */ vTon=PO.y>1.50?vec3(ek):iRenk.rgb;
 #else
     vN=mat3(M)*NO; vRenk=vec4(PO.y>1.50?vec3(1.):iRenk.rgb,iRenk.w); koseIsik(vP);
 #endif
@@ -439,7 +439,7 @@ export function insanMlz(tex, palet, uzak) { // uzak: köşe verisi dokudan okun
   uniform sampler2D uTex;
 #define DOK texture(uTex,vUv)
 #endif
-  in highp vec2 vUv; in vec3 vIs,vTon; in highp vec3 vP; out vec4 cik; void main(){ vec4 t=DOK; if(t.a<.45) discard; float ten=smoothstep(.08,.20,t.r-t.b)*smoothstep(.02,.07,t.r-t.g)*smoothstep(.30,.42,t.r); cik=bitir(t.rgb*t.rgb*vIs*mix(vTon,vec3(1.),ten),vP); }
+  in highp vec2 vUv; in vec3 vIs,vTon; in highp vec3 vP; out vec4 cik; void main(){ vec4 t=DOK; if(t.a<.45) discard; float ten=smoothstep(.08,.20,t.r-t.b)*smoothstep(.02,.07,t.r-t.g)*smoothstep(.30,.42,t.r); cik=bitir(t.rgb*t.rgb*vIs*mix(vTon,vec3(min(vTon.r,min(vTon.g,vTon.b))>1.15?vTon.g:1.),ten),vP); }
 #else
 ` + ISIK + /* glsl */`
 #ifdef UZAK
@@ -480,7 +480,7 @@ export class Pul { // kameraya dönük kareler
   uniform highp vec3 uGunes;
 #endif
   in vec4 iP,iR; in vec2 iT; out vec2 vK; out vec4 vR; out vec3 vP; flat out float vT; flat out vec2 vG;
-      void main(){ vec4 v=viewMatrix*vec4(iP.xyz,1.); float c=cos(iT.y),s=sin(iT.y); vec2 q=position.xy; vK=q; vec2 g=(viewMatrix*vec4(uGunes,0.)).xy; vG=vec2(g.x*c+g.y*s,-g.x*s+g.y*c); q=vec2(q.x*c-q.y*s,q.x*s+q.y*c); v.xy+=q*iP.w; v.z+=iT.x>1.5?0.:.25; vR=iR; vP=iP.xyz; vT=iT.x; gl_Position=projectionMatrix*v; }`,
+      void main(){ vec4 v=viewMatrix*vec4(iP.xyz,1.); float c=cos(iT.y),s=sin(iT.y); vec2 q=position.xy; vK=q; vec2 g=(viewMatrix*vec4(uGunes,0.)).xy; vG=vec2(g.x*c+g.y*s,-g.x*s+g.y*c); q=vec2(q.x*c-q.y*s,q.x*s+q.y*c); v.xy+=q*iP.w; v.z+=iT.x>1.5?0.:.25; vR=iR; if(iT.x>1.5) vR.w*=smoothstep(.7,3.2,-v.z); vP=iP.xyz; vT=iT.x; gl_Position=projectionMatrix*v; }`,
       fragmentShader: ISIK + `in highp vec2 vK; in highp vec4 vR; in highp vec3 vP; flat in highp float vT; flat in highp vec2 vG; out vec4 cik; highp float hs(highp vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); } highp float gr(highp vec2 p){ highp vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.)),f.x),f.y); }
       void main(){ float d=length(vK); if(d>1.) discard; float a; 
         a=pow(1.-d,2.2); a+=pow(max(1.-d*3.,0.),2.)*1.5; // ışık parlaması

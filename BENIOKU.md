@@ -20,6 +20,10 @@ TV'de tarayıcıdan açılan, telefonların kumanda olduğu özgün açık düny
 - Bina yüzeyleri Blender'da ışıklandırılıp dokuya yazıldı: `uretim/cephe_pisir.py`, sonra `kat2.py` ve `astc.py`. `uretim/` klasörü oyunda yüklenmez, resimleri yeniden üretmek içindir
 - Araba kapıları: `src/kapi.js` her modelin kendi ön kapısını kaportadan keser (`src/kapi.json`, üreten `uretim/yan.py` ve `uretim/kapi.py`), menteşesinden açar. Spor arabada yukarı kalkar, otobüste kayar. İçeride koltuk, direksiyon ve torpido vardır
 - Göz hizası (KAMERA): arabada şoför koltuğundan bakılır; direksiyon, eller ve hız göstergesi `src/kapi.js` içindeki kokpit bölümünde
+- Tekneler `src/tekne.js`: sürat teknesi (Poyraz 28), balıkçı (Ekmek Teknesi) ve Selim'in yatı. Fiziği `tekneSur`, bağlı durdukları yerler `dunya.js` içinde `TKY`
+- Ara sahneler `src/sinema.js` (kamera, altyazı, siyah bant, müzik); sahnelerin kendisi `src/gorev.js` içinde: `acilis`, `yatFilm`, `kraliceFilm`, `sonFilm`, `iskeleFilm`. Garaj seti `uretim/garaj.py` ile Blender'da ışıklandırıldı, `varlik/garaj.*`. `?film=0` açılış filmini atlar
+- Görevler `src/gorev.js` içindeki `BOLUM` listesinde; kayıt görevin adına (`id`) göre tutulur, araya yeni görev eklenebilir. Telefonda GÖREV düğmesi listeyi açar
+- Kalabalık: `src/insan.js` ve `src/halk.json`; uzaktaki insanlar tek çizimle basılır
 - Helikopter: gaz yükseltir, fren alçaltır, kol yön verir. Sahilde, havalimanında, hastanenin ve Güneş Sarayı'nın çatısında, Hurda Pist'te durur. Havadayken İN'e iki kez basınca paraşütle atlanır
 
 ## Kullanılan açık lisanslı malzemeler
