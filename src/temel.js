@@ -24,7 +24,7 @@ export const U = {
 };
 export const DEF = {}; // HAFIF: TV ve zayıf ekran kartı sürümü
 // ton + kontrast + doygunluk: bütün boyalarda aynı
-export const RENK_G = 'vec3 RENK(vec3 c){ c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.); c=sqrt(c); c=mix(c,c*c*(3.-2.*c),.40); float l=dot(c,vec3(.3,.59,.11)); return mix(vec3(l),c,1.08); }\n';
+export const RENK_G = 'vec3 RENK(vec3 c){ c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.); c=sqrt(c); c=mix(c,c*c*(3.-2.*c),.40); float l=dot(c,vec3(.3,.59,.11)); return mix(vec3(l),c,.98); }\n';
 export const ISIK = /* glsl */`
 #ifdef HAFIF
 precision mediump float; precision mediump int; precision mediump sampler2DArray;
@@ -104,7 +104,7 @@ export const sehirMlz = new T.ShaderMaterial({ defines: DEF,
     vTon*=iBoya*iBoya;
   #endif
     vLam=vec4(0.,0.,0.,1.); if(yer) vIs=mix(uYer,uGok,n.y*.5+.5)*(tp==8||tp==9?1.:renk.a); else { koseIsik(w.xyz); if(n.y<=.5) vLam.a=1.; n=normalize(n); float ay=n.y>.5?1.:mix(.60,1.,smoothstep(-.5,11.,w.y)); vIs=kIsik(n,w.xyz,renk.a*ay)*mix(ay,1.,.45); }
-    vCam=vec4(0.); vYk=vec2(9.); if(yer){ vec2 pr=w.xz-uGunes.xz/max(uGunes.y,.15)*max(w.y-.2,0.); vCam=vec4((pr-uHarita.xy)*uHarita.z,max(dot(normalize(n),uGunes),0.),0.); vYk=(pr-uYakin.xy)*uYakin.z-.5; } else if(tp>=1&&tp<=5){ vec3 V=normalize(cameraPosition-w.xyz),R=reflect(-V,n); float f=1.-abs(dot(V,n)); f*=f; vCam=vec4(mix(uSis,uZenit,clamp(R.y*1.8+.15,0.,1.))+uGunesR*pow(max(dot(R,uGunes),0.),24.)*.5,(.20+.62*f*f)*(1.-uGece*.7)); }
+    vCam=vec4(0.); vYk=vec2(9.); if(yer){ vec2 pr=w.xz-uGunes.xz/max(uGunes.y,.15)*max(w.y-.2,0.); vCam=vec4((pr-uHarita.xy)*uHarita.z,max(dot(normalize(n),uGunes),0.),0.); vYk=(pr-uYakin.xy)*uYakin.z-.5; } else if(tp>=1&&tp<=5){ vec3 V=normalize(cameraPosition-w.xyz),R=reflect(-V,n); float f=1.-abs(dot(V,n)); f*=f; vCam=vec4(mix(uSis,uZenit,clamp(R.y*1.8+.15,0.,1.))+uGunesR*pow(max(dot(R,uGunes),0.),24.)*.5,(tp==5?.10+.62*f*f:.20+.62*f*f)*(1.-uGece*.7)); }
     gl_Position=projectionMatrix*viewMatrix*w; }
 #else
   in vec2 kat; in vec4 renk; out vec2 vUv; flat out vec2 vKat; out vec4 vRenk; out vec3 vN,vP;
@@ -129,7 +129,7 @@ export const sehirMlz = new T.ShaderMaterial({ defines: DEF,
   in highp vec2 vUv; flat in ivec2 vKat; in vec3 vIs; in vec3 vTon; in highp vec4 vCam; in highp float vUz; in highp vec3 vP; out vec4 cik;
   float rast(highp vec2 p){ highp vec2 q=fract(p*vec2(.1031,.1030)); q+=dot(q,q.yx+33.33); return fract((q.x+q.y)*q.x); }
   void main(){
-    int tip=vKat.y&31; bool yer=vKat.y>=32; vec4 t=texture(uDizi,vec3(tip==8||tip==9?vP.xz*.11:vUv,float(vKat.x))); vec3 alb=t.rgb*t.rgb*vTon; vec3 is=vIs;
+    int tip=vKat.y&31; bool yer=vKat.y>=32; vec4 t=texture(uDizi,vec3(tip==8||tip==9?vP.xz*.11:vUv,float(vKat.x)),-.55); vec3 alb=t.rgb*t.rgb*vTon; vec3 is=vIs;
     if(yer){
       if(tip==8||tip==9){ highp float a=vUv.x,b=vUv.y; float aa=max(fwidth(a)+fwidth(b),.02); alb*=1.2; if(aa<1.6){ float e=float(min(b,vUz-b)),x=abs(float(a)),k; vec3 kr=vec3(.7);
           if(e>6.5){ if(tip==8){ float o=1.-smoothstep(.06-aa,.06+aa,abs(x-.16)),q=1.-smoothstep(.07-aa,.07+aa,abs(x-3.9)); k=max(o,q*step(.5,float(fract(b/7.)))); kr=o>.02?vec3(.75,.46,.05):kr; } else { k=(1.-smoothstep(.07-aa,.07+aa,x))*step(.45,float(fract(b/6.))); kr=vec3(.75,.55,.18); } }
@@ -293,7 +293,7 @@ export function arabaMlz(renk, yon, ek = {}) {
 #else
     vec4 t=texture(uTex,vUv),q=texture(uYon,vUv); vec3 nl=q.xyz*2.-1.; highp vec3 vZ=cross(vX,vY); vec3 n=normalize(vec3(vX*nl.x+vY*nl.y+vZ*nl.z));
 #endif
-    float has=vRenk.w,boya=t.a,gl=q.a*(1.-has*.85); vec3 b=t.rgb*t.rgb,alb=mix(b,b*vRenk.rgb*.62,boya)*(1.-has*.45); alb*=1.-smoothstep(.955,.99,has)*.94;
+    float has=vRenk.w,boya=min(1.,t.a*2.8),gl=q.a*(1.-has*.85); vec3 b=t.rgb*t.rgb; b*=1.-t.a*(1.-boya)*2.; vec3 alb=mix(b,b*vRenk.rgb*.62,boya)*(1.-has*.45); /* panel aralarında beyaz nokta kalmasın */ alb*=1.-smoothstep(.955,.99,has)*.94;
     vec3 V=normalize(vec3(cameraPosition-vP)); float nv=max(dot(n,V),0.); vec3 R=reflect(-V,n); float ust=max(R.y,0.),a=1.-ust; a*=a; vec3 gok=mix(uZenit,uSis,a*a);
     highp vec2 y=(vP.xz+R.xz*(7./(ust+.2)))*.0095; vec2 c=texture(uYans,y).rg; float bm=smoothstep(.75,.15,ust)*c.r*.85; vec3 cev=mix(gok,gok*.22+uYer*.34,bm)+vec3(1.,.74,.45)*(c.g*smoothstep(.85,.25,ust)*uGece*1.25); cev=mix(uYer*.34+vEk.rgb*.10,cev,smoothstep(-.02,.12,R.y));
     float pr=smoothstep(.42,.60,gl),lam=smoothstep(.90,.97,q.a),lu=dot(b,vec3(.33)); float f0=mix(.075,.50,(1.-boya)*smoothstep(.03,.30,lu)*(1.-lam)); float fr=1.-nv; float f2=fr*fr; fr=f2*f2*fr; float f=(f0+(1.-f0)*.62*fr)*pr;

@@ -14,7 +14,7 @@ export function gokMesh() {
   uniform vec3 uGunes,uGunesR,uSis,uZenit,uBulL; uniform highp float uZaman; uniform float uGece,uIslak,uPoz; uniform sampler2D uGokD; in highp vec3 vD; in highp vec2 vU; in vec3 vK,vG,vO; out vec4 c;
   void main(){ vec3 d=normalize(vD),k=vK; float g=max(dot(d,uGunes),0.),g8=g*g; g8*=g8; g8*=g8; float g64=g8*g8; g64*=g64; g64*=g64; k+=uGunesR*(smoothstep(.9984,.9994,g)*6.+g64*.16)*(1.-uIslak*.8);
     vec4 b=texture(uGokD,vU); float L=dot(b.rgb,uBulL);
-    if(uGece>.75){ highp vec2 q=vD.xz/(vD.y+.35)*34.; highp vec2 h=floor(q); vec2 s=fract(q)-.5; highp vec2 r2=fract(sin(vec2(dot(h,vec2(12.7,31.1)),dot(h,vec2(26.9,18.3))))*437.58); float yz=step(.66,float(r2.x))*smoothstep(.10,.02,length(s-(vec2(r2)-.5)*.7))*step(.02,d.y); k+=yz*(uGece-.75)*5.*(.4+float(r2.y))*(1.-uIslak); float m=dot(d,vec3(-.5178,.6329,-.5754)); k+=vec3(.9,.93,1.)*(smoothstep(.9988,.9993,m)*uGece*1.6)+vec3(.05,.06,.08)*(uGece*smoothstep(.97,1.,m)); }
+    if(uGece>.75){ highp vec2 q=vD.xz/(vD.y+.35)*34.; highp vec2 h=floor(q); vec2 s=fract(q)-.5; highp vec2 r2=fract(sin(vec2(dot(h,vec2(12.7,31.1)),dot(h,vec2(26.9,18.3))))*437.58); float yz=step(.88,float(r2.x))*smoothstep(.10,.02,length(s-(vec2(r2)-.5)*.7))*step(.02,d.y); k+=yz*(uGece-.75)*5.*(.4+float(r2.y))*(1.-uIslak); float m=dot(d,vec3(-.5178,.6329,-.5754)); k+=vec3(.9,.93,1.)*(smoothstep(.9988,.9993,m)*uGece*1.6)+vec3(.05,.06,.08)*(uGece*smoothstep(.97,1.,m)); }
     vec3 bc=vG*(L*L*.35+L*.75)+vO*(.55+.45*b.g); k=mix(k,bc,b.a*(1.-uIslak*.6)); if(uIslak>.01) k=mix(k,uSis*(.62+.38*b.g),uIslak*.82);
     k*=uPoz;
 #ifdef HDR

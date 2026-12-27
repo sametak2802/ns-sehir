@@ -38,7 +38,7 @@ export const insanlar = [];
 export class Insan {
   constructor(tip, x, z, ekip = 'sivil') { Object.assign(this, { tip, x, z, y: zemin(x, z), h: rst(TAU), vx: 0, vy: 0, vz: 0, can: 100, ekip, durum: 'yaya', silah: 'yumruk', klip: 'idle', kt: rst(9), eski: 0, gec: 1, hiz: 1, hv: 0, ates: 0, nisan: 0, vurul: 0, olu: 0, gizli: false, t: rst(5), ton: rst(.82, 1.08), yer: true, ai: {} }); this.kadin = TIP[tip]?.kadin; insanlar.push(this); }
   oyna(ad, bas) { if (this.yuzuyor && !this.olu) ad = this.hv > .4 ? 'yuz' : 'sudur'; if (this.kadin && KLIP['f' + ad]) ad = 'f' + ad; if (this.klip === ad) return; this.eski = this.kare(); this.gec = 0; const a = KLIP[this.klip], b = KLIP[ad]; if (bas || !b.hiz || !a.hiz) this.kt = b.hiz || !b.loop || ad === 'yumruk' ? 0 : rst(8); else this.kt = this.kt * a.fps / a.n % 1 * b.n / b.fps; this.klip = ad; }
-  kare() { const k = KLIP[this.klip]; let f = this.kt * k.fps; f = k.loop ? f % k.n : Math.min(f, k.n - 1.001); return k.bas + f; }
+  kare() { if (this.bis) { const k = KLIP.pedal, f = this.bis.pd || 0; return k.bas + ((f % TAU + TAU) % TAU) / TAU * k.n * .9999; } const k = KLIP[this.klip]; let f = this.kt * k.fps; f = k.loop ? f % k.n : Math.min(f, k.n - 1.001); return k.bas + f; }
   canli(dt) { const k = KLIP[this.klip]; this.kt += dt * (k.hiz ? kis(this.hv / k.hiz, .35, 1.7) : 1); if (this.gec < 1) this.gec = Math.min(1, this.gec + dt * 7); if (this.vurul > 0) this.vurul -= dt * 4; }
   // yürüme hızına göre klip seç
   yuruyus() { const s = this.hv, n = this.nisan > 0; if (n) this.oyna(s > 2.4 ? 'nisankos' : s > .4 ? 'nisanyuru' : 'nisan'); else this.oyna(s > 4.7 ? 'depar' : s > 2.35 ? 'kos' : s > .2 ? 'yuru' : 'idle'); }
@@ -47,11 +47,11 @@ export class Insan {
 export const KATI = { arac: null };
 export function insanIt(p, r = .32) { if (KATI.arac && !p.olu && !p.mesgul) { KATI.arac(p, r); KATI.esya(p, r); KATI.insan(p); } for (const k of yakinKutu(p.x, p.z, r)) { if (p.y > k.h - .1) continue; if (k.c !== undefined && p.y > k.c - .6 && p.x > k.x0 && p.x < k.x1 && p.z > k.z0 && p.z < k.z1) { const e = r + .36; if (k.x1 - k.x0 > 3) { p.x = kis(p.x, k.x0 + e, k.x1 - e); p.z = kis(p.z, k.z0 + e, k.z1 - e); } continue; } const a = p.x + r - k.x0, b = k.x1 - p.x + r, c = p.z + r - k.z0, d = k.z1 - p.z + r, m = Math.min(a, b, c, d); if (m > 3 && k.tur !== 1 && k.tur !== 3) { } if (m === a) p.x -= a; else if (m === b) p.x += b; else if (m === c) p.z -= c; else p.z += d; p.carp = 1; } }
 export function elKonum(p, o) { const t = TIP[p.tip], f = (p.kare() | 0) * 7, s = Math.sin(p.h), c = Math.cos(p.h), x = t.el[f], y = t.el[f + 1], z = t.el[f + 2]; o.set(p.x + x * c + z * s, p.y + y, p.z - x * s + z * c); return o; }
-const yq = new T.Quaternion(), YE = new T.Vector3(0, 1, 0), egq = new T.Quaternion(), XE = new T.Vector3(1, 0, 0);
+const bE = new T.Euler(0, 0, 0, 'YXZ'), yq = new T.Quaternion(), YE = new T.Vector3(0, 1, 0), egq = new T.Quaternion(), XE = new T.Vector3(1, 0, 0);
 export function insanCiz(G) { // G: görünüm {x,y,z,icinde()}
   for (const k in TIP) TIP[k].y.s = TIP[k].u.s = 0; const g = {}; for (const k in silahIm) g[k] = 0; U_golge.length = 0;
-  for (const p of insanlar) { if (p.gizli) continue; const T1 = TIP[p.tip]; const yak = (G.x - p.x) ** 2 + (G.z - p.z) ** 2; if (yak > 16900 * AY.uzak || !G.icinde(p.x, p.y + .9, p.z, 1.3)) continue; const L = yak > AY.lod ? T1.u : T1.y, i = L.s; if (i >= L.n) continue; L.s++;
-    yq.setFromAxisAngle(YE, p.h); if (p.egim) { egq.setFromAxisAngle(XE, p.egim); yq.multiply(egq); } v1.set(p.x, p.y, p.z); m1.compose(v1, yq, bir); m1.toArray(L.im.instanceMatrix.array, i * 16);
+  for (const p of insanlar) { if (p.gizli && p.gizli !== 2 || p.bis && p.bis === G.goz) continue; const T1 = TIP[p.tip]; const yak = (G.x - p.x) ** 2 + (G.z - p.z) ** 2; if (yak > 16900 * AY.uzak || !G.icinde(p.x, p.y + .9, p.z, 1.3)) continue; const L = yak > AY.lod ? T1.u : T1.y, i = L.s; if (i >= L.n) continue; L.s++;
+    if (p.bis) yq.setFromEuler(bE.set(p.bis.egY || 0, p.bis.h, p.bis.egZ, 'YXZ')); else yq.setFromAxisAngle(YE, p.h); if (p.egim) { egq.setFromAxisAngle(XE, p.egim); yq.multiply(egq); } v1.set(p.x, p.y, p.z); m1.compose(v1, yq, bir); m1.toArray(L.im.instanceMatrix.array, i * 16);
     const f = p.kare(), a = L.ik.array; if (p.gec < 1) { a[i * 4] = p.eski | 0; a[i * 4 + 1] = f | 0; a[i * 4 + 2] = p.gec; } else { const k = KLIP[p.klip], n = (f | 0) + 1; a[i * 4] = f | 0; a[i * 4 + 1] = n >= k.bas + k.n ? (k.loop ? k.bas : n - 1) : n; a[i * 4 + 2] = f % 1; }
     const r = L.ir.array, t = p.ton; r[i * 4] = t; r[i * 4 + 1] = t; r[i * 4 + 2] = t; r[i * 4 + 3] = Math.max(0, p.vurul);
     if (!p.yuzuyor) U_golge.push(p.x, p.y, p.z, p.olu ? .75 : .42);

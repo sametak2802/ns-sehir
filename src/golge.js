@@ -14,7 +14,7 @@ export function yakinKur(boy, en, esyaIm) {
   const ekle = m => { m.frustumCulled = false; m.matrixAutoUpdate = false; m.visible = false; sah.add(m); return m; };
   PAR = D.parca.filter(m => !m.arazi && !m.detay).map(m => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const k = ekle(new T.Mesh(m.geometry, m.yaprak ? mY : mS)); k.bb = m.geometry.boundingBox; return k; });
   PIM = palmGeo().map(g => { const k = ekle(new T.InstancedMesh(g, mY, 90)); k.count = 0; return k; });
-  for (const t of ['lamba', 'lambaS', 'trafik', 'masa', 'semsiye', 'sandalye', 'durak', 'bank', 'levha', 'saksi', 'bisiklet', 'pano']) if (esyaIm[t]) { const k = ekle(new T.InstancedMesh(esyaIm[t].geometry, mS, 70)); k.count = 0; EIMG[t] = k; }
+  for (const t of ['lamba', 'lambaS', 'trafik', 'masa', 'semsiye', 'semsiyeT', 'semsiyeM', 'cmasa', 'korkuluk', 'sandalye', 'durak', 'bank', 'levha', 'saksi', 'menu']) if (esyaIm[t]) { const k = ekle(new T.InstancedMesh(esyaIm[t].geometry, mS, 70)); k.count = 0; EIMG[t] = k; }
   for (let i = 0; i < 2; i++) YK.push({ rt: [0, 1].map(() => new T.WebGLRenderTarget(BOY, BOY, { format: T.RedFormat, type: T.UnsignedByteType, depthBuffer: false, generateMipmaps: false, samples: 4 })), x: 1e6, z: 1e6, hx: 0, hz: 0, g: new T.Vector3(), s: null, v: new T.Vector3(1e6, 1e6, .01), hazir: 0 });
 }
 const mt = new T.Matrix4(), qu = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YXZ'), vv = new T.Vector3(), bir = new T.Vector3(1, 1, 1);
