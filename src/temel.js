@@ -259,7 +259,7 @@ export function yansKur() { // yansıma dokusu: R bina kütlesi, G pencere/lamba
   for (let i = 0; i < N * N; i++) { d[i * 4] = R[i] * 255; d[i * 4 + 1] = Math.min(255, G[i] * 255); d[i * 4 + 3] = 255; } const t = new T.DataTexture(d, N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; YANS.value = t; }
 const EZIK = /* glsl */`vec3 ezik(vec3 p,float h){ if(h<.12) return p; vec3 q=floor(p*vec3(2.6,3.,2.2)+.5); float r=fract(sin(dot(q,vec3(12.9,78.2,37.7)))*4375.5), k=smoothstep(.12,1.,h)*smoothstep(.25,.6,p.y); float uc=smoothstep(.45,1.,abs(p.z)/2.3); vec3 d=vec3(-sign(p.x)*r*.16,-r*.10,-sign(p.z)*(r*.30+.06)*uc); d+=.05*sin(p.zxy*vec3(7.,9.,8.)); return p+d*k; }`;
 export function arabaMlz(renk, yon, ek = {}) {
-  return new T.ShaderMaterial({ defines: ek.teker ? Object.assign({ TEKER: 1 }, DEF) : ek.kapi ? Object.assign({ KAPI: ek.kapi }, DEF) : DEF, uniforms: uni({ uTex: { value: renk }, uYon: { value: yon }, uYans: YANS, uKp: { value: ek.kp || null } }), glslVersion: T.GLSL3, side: ek.cift ? T.DoubleSide : T.FrontSide, vertexShader: /* glsl */`
+  return new T.ShaderMaterial({ defines: ek.teker ? Object.assign({ TEKER: 1 }, DEF) : ek.kapi ? Object.assign({ KAPI: ek.kapi }, DEF) : DEF, uniforms: uni({ uTex: { value: renk }, uYon: { value: yon }, uYans: YANS, uKp: { value: ek.kp || null }, uKg: { value: ek.kg || null } }), glslVersion: T.GLSL3, side: ek.cift ? T.DoubleSide : T.FrontSide, vertexShader: /* glsl */`
 #ifdef HAFIF
 #define QP mediump
 #else
@@ -294,11 +294,12 @@ export function arabaMlz(renk, yon, ek = {}) {
   in vec4 vT; in vec3 vNn;
 #endif
 #ifdef KAPI
-  flat in highp vec2 vKp; in highp vec3 vLk; uniform highp vec3 uKp[8];
+  flat in highp vec2 vKp; in highp vec3 vLk; uniform highp vec3 uKp[8],uKg;
 #endif
   void main(){
 #ifdef KAPI
     highp float ks=1.; for(int i=0;i<8;i++) ks=min(ks,dot(uKp[i].xy,vLk.zy)+uKp[i].z); bool kic=ks>0.&&abs(vLk.x)>.42&&(vLk.x>0.?vKp.x>.5:vKp.y>.5); if(kic==(KAPI==1)) discard;
+    if(KAPI==1&&vKp.x>1.5&&abs(vLk.x)<uKg.z+.03&&(vLk.z<uKg.x+.06||vLk.z<uKg.x+.80&&vLk.y>uKg.y+.05)) discard; // şoför gözü: kabin parçaları görüşü kapatmasın
 #endif
 #ifdef TEKER
     vec4 q=vec4(0.,0.,0.,abs(vT.a)),t=vec4(vT.a<0.?vT.rgb*sqrt(vRenk.rgb):vT.rgb,0.); vec3 n=normalize(vNn);
