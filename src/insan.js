@@ -56,7 +56,7 @@ export function insanCiz(G) { // G: görünüm {x,y,z,icinde()}
     const r = L.ir.array, t = p.ton; r[i * 4] = t; r[i * 4 + 1] = t; r[i * 4 + 2] = t; r[i * 4 + 3] = Math.max(0, p.vurul);
     if (!p.yuzuyor) U_golge.push(p.x, p.y, p.z, p.olu ? .75 : .42);
     const W = silahIm[p.silah]; if (W && !p.olu && !p.silahsiz && !p.yuzuyor && !p.mesgul && yak < 6400 && g[p.silah] < 40) { const o = (f | 0) * 7, e = T1.el; q1.set(e[o + 3], e[o + 4], e[o + 5], e[o + 6]); if (p.nisan > 0) q1.identity(); v2.set(e[o], e[o + 1] + .02, e[o + 2] + .05); m2.compose(v2, q1, bir); m2.premultiply(m1); m2.toArray(W.instanceMatrix.array, g[p.silah]++ * 16); } }
-  for (const k in TIP) for (const t of [TIP[k].y, TIP[k].u]) { const n = t.s; t.im.count = n; t.im.visible = n > 0; t.gi.count = n; t.gi.visible = n > 0 && AY.insG; if (n) for (const [a, b] of [[t.im.instanceMatrix, 16], [t.ik, 4], [t.ir, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * b); a.needsUpdate = true; } }
+  for (const k in TIP) for (const t of [TIP[k].y, TIP[k].u]) { const n = t.s; t.im.count = n; t.im.visible = n > 0; t.gi.count = n; t.gi.visible = n > 0 && (AY.insG > 1 || t === TIP[k].y); if (n) for (const [a, b] of [[t.im.instanceMatrix, 16], [t.ik, 4], [t.ir, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * b); a.needsUpdate = true; } }
   for (const k in silahIm) { const w = silahIm[k]; w.count = g[k]; w.visible = g[k] > 0; if (g[k]) { w.instanceMatrix.clearUpdateRanges(); w.instanceMatrix.addUpdateRange(0, g[k] * 16); w.instanceMatrix.needsUpdate = true; } }
 }
 export const U_golge = []; export const AY = { uzak: 1, lod: 1500, arac0: 150, aracN: 2, arac1: 900, teker0: 170, golge: 2000, insG: 1 };

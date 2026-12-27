@@ -13,6 +13,11 @@ TV'de tarayıcıdan açılan, telefonların kumanda olduğu özgün açık düny
 - Çatılar: `kutuEkle(...).c` çatı yüksekliğidir; bu değer varsa üstüne inilir ve yürünür
 - Telefondan gelen kamera dönüşü `src/bakis.js` içinde yumuşatılır: paketler zaman bilgisi taşır, gecikince son hızla devam eder
 - Araç tablosu `src/arac.js`, araç şekilleri `varlik/arac2.bin`, dokuları `varlik/ar_*` (b: büyük, k: küçük, astc: TV için sıkıştırılmış)
+- Gökyüzü `src/gok.js`: bulutlar `uretim/bulut.c` ile hesaplanıp `varlik/gok.*` dosyasına yazılır (kırmızı sabah, yeşil öğle, mavi akşam ışığı, alfa örtme)
+- Palmiyeler `src/bitki.js`, sahil otelleri ve kafeler `src/otel.js`. Yeni eklenenler kendi rastgele dizisini kullanır, şehrin kalanı kaymaz
+- Gölgeler: uzak harita `src/sehir.js`, oyuncunun çevresindeki keskin gölge `src/golge.js`, araç ve insan gölgesi `temel.js` içinde `yereGolge`. `?yg=0` keskin gölgeyi kapatır (hız karşılaştırmak için)
+- Bisiklet ve göz hizası gidon `src/bisiklet.js`, savrulan kırıklar `src/kirik.js`, göz hizası kamera `dunya.js` içinde `gozKam`. Telefonda KAMERA, klavyede V
+- Bina yüzeyleri Blender'da ışıklandırılıp dokuya yazıldı: `uretim/cephe_pisir.py`, sonra `kat2.py` ve `astc.py`. `uretim/` klasörü oyunda yüklenmez, resimleri yeniden üretmek içindir
 - Helikopter: gaz yükseltir, fren alçaltır, kol yön verir. Sahilde, havalimanında, hastanenin ve Güneş Sarayı'nın çatısında, Hurda Pist'te durur. Havadayken İN'e iki kez basınca paraşütle atlanır
 
 ## Kullanılan açık lisanslı malzemeler
@@ -31,4 +36,4 @@ TV'de tarayıcıdan açılan, telefonların kumanda olduğu özgün açık düny
 | Yazı tipleri | Anton, Source Sans 3 | SIL OFL |
 | three.js, PeerJS, qrcode-generator | npm | MIT |
 
-Tekerlekler, helikopterler, Palmira Adası, Doğu Yakası, köprüler, havalimanı, uçaklar, tekneler, tabelalar, reklamlar, binalar, silah sesleri ve radyo müzikleri bu oyun için üretildi.
+Bulutlar, bitkiler, bina cepheleri, sahil otelleri, bisiklet, tekerlekler, helikopterler, Palmira Adası, Doğu Yakası, köprüler, havalimanı, uçaklar, tekneler, tabelalar, reklamlar, binalar, silah sesleri ve radyo müzikleri bu oyun için üretildi.

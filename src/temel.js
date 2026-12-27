@@ -140,7 +140,7 @@ export const sehirMlz = new T.ShaderMaterial({ defines: DEF,
       alb*=1.-.35*uIslak; cik=bitir(alb*is+uSis*(uIslak*.06),vP); return; }
     vec3 c=alb*is;
     if(tip>=1&&tip<=5){ c=mix(c,vCam.rgb,t.a*vCam.a); if(uGece>.01&&t.a>.3){ highp vec2 h=tip==1?vec2(2.):tip==2?vec2(6.):tip==3?vec2(4.,8.):tip==4?vec2(6.,2.):vec2(1.); float r=rast(floor(vUv*h)+floor(vP.xz*.004)*7.); float yan=step(tip==5?.18:tip==1?.52:.60,r); float r2=fract(r*17.3); vec3 ic=mix(vec3(1.,.62,.28),vec3(.72,.86,1.),step(tip==1?.86:.45,r2))*(.35+r2*.65); vec3 dk=t.rgb*t.rgb; c+=(tip==5?mix(ic,vec3(1.,.80,.52),.55)*(dk*5.+.10):ic*(dk*4.2+.16))*(t.a*yan*uGece); } }
-    else if(tip==6) c+=t.rgb*t.rgb*(t.a*(.25+uGece*2.6)); else if(tip==7) c+=alb*(.15+uGece*1.1);
+    else if(tip==6) c+=t.rgb*t.rgb*(t.a*(.25+uGece*2.6)); else if(tip==7) c+=alb*(.18+uGece*(vKat.x==26?.75:2.1));
     cik=bitir(c,vP); }
 #else
 ` + ISIK + /* glsl */`
@@ -171,7 +171,7 @@ export const sehirMlz = new T.ShaderMaterial({ defines: DEF,
       vec3 R=reflect(-V,n); float f=.10+.75*pow(1.-max(dot(V,n),0.),3.); c=mix(c,gokRengi(R)*.9,t.a*f*(1.-yan*uGece*.7));
       vec3 dk=t.rgb*t.rgb; if(tip==5) emis+=mix(ic,vec3(1.,.80,.52),.55)*(dk*5.5+.10)*(t.a*t.a*yan*uGece*(vKat.x>19.5&&vKat.x<20.5?.55:1.25)); else emis+=ic*(dk*4.2+.16)*(t.a*t.a*yan*uGece);
     } else if(tip==6){ emis+=t.rgb*t.rgb*t.a*(.25+uGece*2.6); }
-    else if(tip==7){ emis+=t.rgb*t.rgb*tint*(.15+uGece*1.1); }
+    else if(tip==7){ emis+=t.rgb*t.rgb*tint*(.18+uGece*(vKat.x>25.5&&vKat.x<26.5?.7:1.7)); }
     if(n.y>.5&&vP.y<.6){ // ıslak zemin yansıması
       float su=0.; if(uIslak>.02) su=uIslak*(yol>.5||tip==0?1.:.4)*smoothstep(.25,.62,texture(uDizi,vec3(vP.xz*.023,4.)).r+uIslak*.18);
       if(su>.01){ float f=.06+.8*pow(1.-max(V.y,0.),4.); c=c*(1.-.45*su)+gokRengi(reflect(-V,vec3(0.,1.,0.)))*f*su; c+=lam*su*(.16+f*1.1); }
