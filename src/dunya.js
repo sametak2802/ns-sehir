@@ -78,7 +78,7 @@ export function aracIn(o, zorla) { if (o.binis) binisBitir(o, 1); const a = o.ar
 function hedefSec(o, konum, yaw, menzil, aci) { let en = null, m = 1e9; const bak = (x, y, z, k, agir) => { const dx = x - konum.x, dz = z - konum.z, d = Math.hypot(dx, dz); if (d > menzil || d < .3) return; const f = Math.abs(acFark(Math.atan2(dx, dz), yaw)); if (f > aci) return; const p = d * (1 + f * 1.6) * agir; if (p >= m) return; if (isin(konum.x, konum.y + 1.5, konum.z, x, y, z) <= 1) return; m = p; en = k; }; for (const p of insanlar) { if (p.olu || p.gizli || p === o.insan || (p.oyuncu && !O.dost)) continue; bak(p.x, p.y + 1.2, p.z, p, p.ekip === 'sivil' ? 3.2 : p.ai?.dusman ? .6 : 1.2); } for (const a of araclar) if (!a.patladi && a !== o.arac && (a.ai && a.ai.tip !== 'sivil' && a.ai.tip !== 'bos')) bak(a.x, a.y + .9, a.z, a, 1.1); return en; }
 const cap = { x: 0, y: 0, z: 0 };
 export function oyuncuGuncelle(o, dt) {
-  const g = o.g, p = o.insan, k = o.kam; o.yeni = g.b & ~o.once; o.yeniG |= o.yeni; o.once = g.b; o.koruma -= dt; o.sars = Math.max(0, o.sars - dt * 2.2); k.yaw -= g.cx; k.pit = kis(k.pit + g.cy, -.55, 1.05); if (g.cx || g.cy) k.serbest = 1.6; else k.serbest -= dt; g.cx = g.cy = 0;
+  const g = o.g, p = o.insan, k = o.kam; o.yeni = g.b & ~o.once; o.yeniG |= o.yeni; o.once = g.b; o.koruma -= dt; o.sars = Math.max(0, o.sars - dt * 2.2); if (o.bakis && k.ty !== undefined) { k.yaw -= g.cx; k.ty -= g.cx; k.sy -= g.cx; const f = kis(k.tp + g.cy, o.arac ? -.02 : -.42, o.arac ? 1.05 : 1.15) - k.tp; k.pit += f; k.tp += f; k.sp += f; } /* telefondan gelen dönüş bakis.js'te zaten yumuşak, doğrudan uygulanır */ else { k.yaw -= g.cx; k.pit = kis(k.pit + g.cy, -.55, 1.05); } if (g.cx || g.cy) k.serbest = 1.6; else k.serbest -= dt; g.cx = g.cy = 0;
   if (p.can > 0 && O.t - o.hasarT > 6 && p.can < 100) p.can = Math.min(100, p.can + dt * 7);
   if (p.olu) { p.vy -= 18 * dt; fizikInsan(p, dt); return; }
   p.ates -= dt; const W = SILAH[p.silah]; if (o.binis) { binisAdim(o, dt); return; } if (p.sahne && !o.arac) { sahneAdim(p, dt); return; }
@@ -133,6 +133,7 @@ function kolIsin(o, ax, ay, az, bx, by, bz, yaricap) {
   for (const e of esyaYakin(ax, az)) { const K = EKATI[e.t]; if (!K || !K[3] || e.d) continue; kutu(e.x, e.z, Math.sin(e.h), Math.cos(e.h), K[1] + yaricap, K[0] + yaricap, -1, e.y + K[2]); }
   return en;
 }
+const ONBAK = [.07, .14, .22, .31, .41, .52];
 export function kamera(o, dt) {
   const k = o.kam, p = o.insan, a = o.arac; let hx, hy, hz, uz, yan = 0, nisan = 0; dt = Math.min(dt, .05); k.bek = (k.bek || 0) + dt; if (k.serbest > 0) k.bek = 0;
   // parmakla dönüş: hedef açı anında, görünen açı yumuşakça gelir (telefon paketleri düzensiz gelse de titremez)
@@ -151,6 +152,8 @@ export function kamera(o, dt) {
   k.uz += (uz - k.uz) * Math.min(1, dt * 5); const c = Math.cos(k.pit), dx = Math.sin(k.yaw), dz = Math.cos(k.yaw), R = .28;
   if (yan) { const t = kolIsin(o, hx, hy, hz, hx - dz * (yan + .25), hy, hz + dx * (yan + .25), .1); k.yan = (k.yan ?? yan) + ((t < 1 ? Math.max(0, t * (yan + .25) - .25) : yan) - (k.yan ?? yan)) * Math.min(1, dt * 9); hx -= dz * k.yan; hz += dx * k.yan; }
   const yk = a ? .35 : 0, bx = hx - dx * c * k.uz, by = hy + Math.sin(k.pit) * k.uz + yk, bz = hz - dz * c * k.uz; let t = kolIsin(o, hx, hy, hz, bx, by, bz, R); if (t < 1) t = Math.max(a ? .09 : .13, t - .12 / k.uz);
+  // dönüş yönüne önceden bak: arkaya duvar gelecekse kamera ona varmadan yavaş yavaş yaklaşır, tek karede öne atlamaz
+  let tn = 1; const dh = acFark(k.yaw, k.yo ?? k.yaw) / dt; k.yo = k.yaw; k.yh = (k.yh || 0) + (kis(dh, -7, 7) - (k.yh || 0)) * (1 - Math.exp(-dt * 14)); if (Math.abs(k.yh) > .25) { const kd = KDUV, cp = c * k.uz; for (const q of ONBAK) { const y = k.yaw + k.yh * q, u = kolIsin(o, hx, hy, hz, hx - Math.sin(y) * cp, by, hz - Math.cos(y) * cp, R); if (u < 1) tn = Math.min(tn, Math.max(a ? .09 : .13, u - .12 / k.uz) + Math.max(0, q - .035) * (a ? 8 : 5.5) / k.uz); } KDUV = kd; if (tn < (k.kol ?? 1)) { k.kol = Math.max(tn, (k.kol ?? 1) - (a ? 10.5 : 7) * dt / k.uz); k.kolT = .35; } }
   // engelde hızlı yaklaş, engel kalkınca yavaş uzaklaş; aynı yerde ileri geri gitmesin diye kısa süre bekler
   if (k.kol === undefined) k.kol = 1; if (t < k.kol - .004) { k.kol += (t - k.kol) * (1 - Math.exp(-dt * 26)); k.kolT = .35; } else if ((k.kolT = (k.kolT || 0) - dt) <= 0) k.kol += (t - k.kol) * (1 - Math.exp(-dt * 2.6)); if (k.kol > t + .22) k.kol = t + .05; if (KDUV < 1 && k.kol > KDUV - .06 / k.uz) k.kol = Math.max(.05, KDUV - .1 / k.uz); // duvarın içine hiçbir karede girilmez
   let X = hx + (bx - hx) * k.kol, Y = hy + (by - hy) * k.kol + (a ? Math.max(0, .5 - k.kol) * 6 : 0), Z = hz + (bz - hz) * k.kol; const yer = Math.max(zemin(X, Z, hy + .4) + (a ? 1.05 : .55), SU + .6); if (Y < yer) Y += (yer - Y);

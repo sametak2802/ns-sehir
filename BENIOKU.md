@@ -11,6 +11,7 @@ TV'de tarayıcıdan açılan, telefonların kumanda olduğu özgün açık düny
 - Doğu Yakası `src/dogu.js` içinde: geçit, Kızıltaş Çölü, Neon Vadi, nehir, Karaçam Ormanı, Ayna Gölü, gözlemevi. Tabela yazıları da orada çizilir
 - Tekerlekler `src/jant.js` içinde kodla çizilir (eksen hep düz). Yeni araba eklenince `JANT` tablosuna satır ekle
 - Çatılar: `kutuEkle(...).c` çatı yüksekliğidir; bu değer varsa üstüne inilir ve yürünür
+- Telefondan gelen kamera dönüşü `src/bakis.js` içinde yumuşatılır: paketler zaman bilgisi taşır, gecikince son hızla devam eder
 - Araç tablosu `src/arac.js`, araç şekilleri `varlik/arac2.bin`, dokuları `varlik/ar_*` (b: büyük, k: küçük, astc: TV için sıkıştırılmış)
 - Helikopter: gaz yükseltir, fren alçaltır, kol yön verir. Sahilde, havalimanında, hastanenin ve Güneş Sarayı'nın çatısında, Hurda Pist'te durur. Havadayken İN'e iki kez basınca paraşütle atlanır
 
