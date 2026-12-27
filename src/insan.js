@@ -1,5 +1,5 @@
 // NS ŞEHİR — insanlar: gerçek insan modelleri, hareket klipleri, silahlar
-import { T, U, insanMlz, sehirMlz, ikili, doku, Yigin, kis, kar, PI, TAU, acFark, rst, sec } from './temel.js';
+import { T, U, insanMlz, sehirMlz, ikili, doku, Yigin, kis, kar, PI, TAU, acFark, rst, sec , yereGolge } from './temel.js';
 import { zemin, yakinKutu, isin } from './sehir.js';
 import AV from './av.json'; import AN from './an.json';
 const KB = 20; export const KLIP = {}; for (const k of AN.klip) KLIP[k.ad] = k; const KARE = AN.klip.reduce((a, k) => a + k.n, 0);
@@ -20,7 +20,7 @@ export async function insanYukle(sahne, ilerle, MAKS = 14) {
     for (let k = 0; k < KARE; k++) { for (let i = 0; i < KB; i++) { const o = (k * KB + i) * 4; GQ[i].set(Q[o] / 32767, Q[o + 1] / 32767, Q[o + 2] / 32767, Q[o + 3] / 32767).normalize(); if (i === 0) G[0].set(PP[k * 3] / 8000 * olc, PP[k * 3 + 1] / 8000 * olc, PP[k * 3 + 2] / 8000 * olc); else G[i].copy(of[i]).applyQuaternion(GQ[PAR[i]]).add(G[PAR[i]]); m1.compose(G[i], GQ[i], bir).multiply(ters[i]); const e = m1.elements, p = (k * KB * 3 + i * 3) * 4; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) pal[p + r * 4 + c] = hf(e[c * 4 + r]); }
       const o = k * 7; el[o] = G[13].x; el[o + 1] = G[13].y; el[o + 2] = G[13].z; q1.copy(GQ[13]).multiply(elTers); el[o + 3] = q1.x; el[o + 4] = q1.y; el[o + 5] = q1.z; el[o + 6] = q1.w; }
     const pt = new T.DataTexture(pal, KB * 3, KARE, T.RGBAFormat, T.HalfFloatType); pt.needsUpdate = true;
-    const n = a[0] === 'p' && a.length === 2 ? 2 : MAKS, mlz = insanMlz(dok[ai], pt); const kur = A => { const g = geoYap(A), im = new T.InstancedMesh(g, mlz, n); im.frustumCulled = false; im.count = 0; im.instanceMatrix.setUsage(T.DynamicDrawUsage); const ik = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage), ir = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage); g.setAttribute('iKare', ik); g.setAttribute('iRenk', ir); sahne.add(im); return { im, ik, ir, n, s: 0 }; };
+    const n = a[0] === 'p' && a.length === 2 ? 2 : MAKS, mlz = insanMlz(dok[ai], pt), gm = yereGolge(pt); const kur = A => { const g = geoYap(A), im = new T.InstancedMesh(g, mlz, n); im.frustumCulled = false; im.count = 0; im.instanceMatrix.setUsage(T.DynamicDrawUsage); const ik = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage), ir = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage); g.setAttribute('iKare', ik); g.setAttribute('iRenk', ir); sahne.add(im); const gi = new T.InstancedMesh(g, gm, n); gi.instanceMatrix = im.instanceMatrix; gi.frustumCulled = false; gi.count = 0; gi.visible = false; gi.renderOrder = 4.3; sahne.add(gi); return { im, ik, ir, n, s: 0, gi }; };
     TIP[a] = { y: kur(A), u: kur(AV.av[a + '_l'] || A), el, kadin: kadin.has(a) }; await new Promise(r => setTimeout(r));
   }
 }
@@ -56,7 +56,7 @@ export function insanCiz(G) { // G: görünüm {x,y,z,icinde()}
     const r = L.ir.array, t = p.ton; r[i * 4] = t; r[i * 4 + 1] = t; r[i * 4 + 2] = t; r[i * 4 + 3] = Math.max(0, p.vurul);
     if (!p.yuzuyor) U_golge.push(p.x, p.y, p.z, p.olu ? .75 : .42);
     const W = silahIm[p.silah]; if (W && !p.olu && !p.silahsiz && !p.yuzuyor && !p.mesgul && yak < 6400 && g[p.silah] < 40) { const o = (f | 0) * 7, e = T1.el; q1.set(e[o + 3], e[o + 4], e[o + 5], e[o + 6]); if (p.nisan > 0) q1.identity(); v2.set(e[o], e[o + 1] + .02, e[o + 2] + .05); m2.compose(v2, q1, bir); m2.premultiply(m1); m2.toArray(W.instanceMatrix.array, g[p.silah]++ * 16); } }
-  for (const k in TIP) for (const t of [TIP[k].y, TIP[k].u]) { const n = t.s; t.im.count = n; t.im.visible = n > 0; if (n) for (const [a, b] of [[t.im.instanceMatrix, 16], [t.ik, 4], [t.ir, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * b); a.needsUpdate = true; } }
+  for (const k in TIP) for (const t of [TIP[k].y, TIP[k].u]) { const n = t.s; t.im.count = n; t.im.visible = n > 0; t.gi.count = n; t.gi.visible = n > 0 && AY.insG; if (n) for (const [a, b] of [[t.im.instanceMatrix, 16], [t.ik, 4], [t.ir, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * b); a.needsUpdate = true; } }
   for (const k in silahIm) { const w = silahIm[k]; w.count = g[k]; w.visible = g[k] > 0; if (g[k]) { w.instanceMatrix.clearUpdateRanges(); w.instanceMatrix.addUpdateRange(0, g[k] * 16); w.instanceMatrix.needsUpdate = true; } }
 }
-export const U_golge = []; export const AY = { uzak: 1, lod: 1500, arac0: 150, aracN: 2, arac1: 900, teker0: 170 };
+export const U_golge = []; export const AY = { uzak: 1, lod: 1500, arac0: 150, aracN: 2, arac1: 900, teker0: 170, golge: 2000, insG: 1 };
